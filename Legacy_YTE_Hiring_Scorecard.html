@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Legacy YTE — Coach Hiring Scorecard</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f5;color:#1a1a2e;font-size:14px}
+
+/* HEADER */
+.header{background:linear-gradient(135deg,#1F3864 0%,#2E75B6 100%);color:#fff;padding:18px 32px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.header h1{font-size:20px;font-weight:700;letter-spacing:.3px}
+.header .sub{font-size:11px;opacity:.7;margin-top:3px}
+.hdr-right{display:flex;gap:10px;align-items:center}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;border:none;transition:all .15s;white-space:nowrap}
+.btn-primary{background:#2E75B6;color:#fff}.btn-primary:hover{background:#1F3864}
+.btn-success{background:#375623;color:#fff}.btn-success:hover{background:#264418}
+.btn-ghost{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)}.btn-ghost:hover{background:rgba(255,255,255,.25)}
+.btn-outline{background:#fff;color:#2E75B6;border:1.5px solid #2E75B6}.btn-outline:hover{background:#edf4ff}
+.btn-red{background:#C0392B;color:#fff}.btn-red:hover{background:#922b21}
+
+/* MODE SWITCHER */
+.mode-bar{background:#fff;border-bottom:2px solid #e0e6ef;padding:0 32px;display:flex;gap:0}
+.mode-btn{padding:14px 24px;font-size:13px;font-weight:700;color:#888;cursor:pointer;border:none;background:none;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s}
+.mode-btn.active{color:#1F3864;border-bottom-color:#2E75B6}
+.mode-btn:hover:not(.active){color:#2E75B6}
+
+/* LAYOUT */
+.container{max-width:960px;margin:0 auto;padding:28px 32px 60px}
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* CARD */
+.card{background:#fff;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.07);margin-bottom:20px;overflow:hidden}
+.card-header{padding:14px 22px;border-bottom:1px solid #eef0f4;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card-title{font-size:13px;font-weight:700;color:#1F3864;display:flex;align-items:center;gap:8px}
+.card-title::before{content:'';display:block;width:4px;height:15px;background:#2E75B6;border-radius:2px}
+.card-body{padding:20px 22px}
+
+/* FORM FIELDS */
+.info-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:6px}
+.info-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:6px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:10px;font-weight:700;color:#555;text-transform:uppercase;letter-spacing:.6px}
+.form-input,.form-select{border:1.5px solid #d0d8e4;border-radius:7px;padding:9px 12px;font-size:13px;font-family:inherit;outline:none;color:#1a1a2e;transition:border-color .15s}
+.form-input:focus,.form-select:focus{border-color:#2E75B6;box-shadow:0 0 0 3px rgba(46,117,182,.1)}
+.form-textarea{border:1.5px solid #d0d8e4;border-radius:7px;padding:9px 12px;font-size:12px;font-family:inherit;outline:none;color:#1a1a2e;resize:vertical;min-height:64px;transition:border-color .15s}
+.form-textarea:focus{border-color:#2E75B6;box-shadow:0 0 0 3px rgba(46,117,182,.1)}
+
+/* SCORING ROWS */
+.score-section{margin-bottom:6px}
+.score-row{display:grid;grid-template-columns:32px 1fr auto 110px;align-items:start;gap:12px;padding:14px 0;border-bottom:1px solid #f0f2f5}
+.score-row:last-child{border-bottom:none}
+.cat-num{width:32px;height:32px;background:#1F3864;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:2px}
+.cat-info{}
+.cat-name{font-size:13px;font-weight:700;color:#1a1a2e;margin-bottom:3px}
+.cat-desc{font-size:11px;color:#777;line-height:1.5}
+.cat-max{font-size:10px;color:#2E75B6;font-weight:700;margin-top:4px}
+.score-input-wrap{display:flex;flex-direction:column;align-items:center;gap:5px}
+.score-num-input{width:90px;border:2px solid #d0d8e4;border-radius:8px;padding:10px;font-size:18px;font-weight:700;text-align:center;font-family:inherit;outline:none;color:#1a1a2e;transition:border-color .15s}
+.score-num-input:focus{border-color:#2E75B6;box-shadow:0 0 0 3px rgba(46,117,182,.1)}
+.score-max-label{font-size:10px;color:#aaa;font-weight:600}
+.score-slider{width:90px;accent-color:#2E75B6}
+
+/* SCORE DISPLAY */
+.result-bar{background:linear-gradient(135deg,#1F3864,#2E75B6);border-radius:12px;padding:24px 28px;color:#fff;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.result-total{text-align:center}
+.result-total .big{font-size:52px;font-weight:700;line-height:1}
+.result-total .lbl{font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.8px;margin-top:4px}
+.result-grade{text-align:center}
+.grade-badge{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;font-size:32px;font-weight:700;border:3px solid rgba(255,255,255,.4)}
+.grade-A{background:rgba(55,86,35,.7)}
+.grade-B{background:rgba(46,117,182,.5)}
+.grade-C{background:rgba(212,160,23,.6)}
+.grade-D{background:rgba(192,57,43,.6)}
+.result-detail{flex:1;min-width:200px}
+.result-title{font-size:16px;font-weight:700;margin-bottom:4px}
+.result-desc{font-size:12px;opacity:.85;line-height:1.5;margin-bottom:8px}
+.result-action{font-size:12px;background:rgba(255,255,255,.15);border-radius:8px;padding:8px 12px;line-height:1.5}
+
+/* PAY FORMULA */
+.pay-result{background:#E2EFDA;border:1.5px solid #8ab37a;border-radius:10px;padding:14px 18px;margin-top:12px;display:flex;align-items:center;gap:12px}
+.pay-amt{font-size:28px;font-weight:700;color:#375623}
+.pay-info{font-size:12px;color:#375623;line-height:1.5}
+
+/* PROGRESS BAR */
+.progress-wrap{margin-top:10px}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:#aaa;margin-bottom:4px}
+.progress-track{background:#e0e6ef;border-radius:6px;height:10px;overflow:hidden}
+.progress-fill{height:100%;border-radius:6px;transition:width .4s}
+
+/* RUBRIC PILLS */
+.rubric{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rubric-item{font-size:10px;padding:3px 8px;border-radius:6px;border:1px solid #e0e6ef;background:#f8fafc;color:#555;line-height:1.4}
+
+/* GRADE TABLE */
+.grade-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+.grade-table th{background:#1F3864;color:#fff;padding:8px 12px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.grade-table td{padding:9px 12px;border-bottom:1px solid #eef0f4;vertical-align:top}
+.grade-table tr:nth-child(even){background:#fafbfc}
+.grade-pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700}
+.g-a{background:#E2EFDA;color:#375623}.g-b{background:#dce8f5;color:#1F3864}.g-c{background:#FFF2CC;color:#7F6000}.g-d{background:#FCE4D6;color:#7F3700}
+
+/* NOTES */
+.notes-section{margin-top:16px}
+
+/* PRINT */
+@media print{
+  .header .hdr-right,.no-print{display:none!important}
+  body{background:#fff}
+  .card{box-shadow:none;border:1px solid #ddd}
+  .result-bar{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* SECTION DIVIDER */
+.section-divider{display:flex;align-items:center;gap:12px;margin:20px 0 10px}
+.section-divider span{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.8px;white-space:nowrap}
+.section-divider::before,.section-divider::after{content:'';flex:1;height:1px;background:#e0e6ef}
+
+/* LEVEL BADGE */
+.level-badge{display:inline-block;padding:3px 10px;border-radius:8px;font-size:11px;font-weight:700;background:#1F3864;color:#fff;margin-left:8px}
+
+/* TOOLTIP */
+.tooltip-wrap{position:relative;display:inline-block}
+.tooltip-wrap .tt{display:none;position:absolute;bottom:120%;left:50%;transform:translateX(-50%);background:#333;color:#fff;font-size:11px;padding:6px 10px;border-radius:6px;white-space:nowrap;z-index:100;pointer-events:none}
+.tooltip-wrap:hover .tt{display:block}
+
+/* HISTORY */
+.history-item{background:#f8fafc;border:1px solid #e0e6ef;border-radius:8px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.history-name{font-weight:700;font-size:13px}
+.history-meta{font-size:11px;color:#888}
+
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🎾 Legacy YTE — Coach Hiring & Evaluation Scorecard</h1>
+    <div class="sub">Adapted from Dave Miley's 400-Point Coach Development System · Session 3, 2026</div>
+  </div>
+  <div class="hdr-right">
+    <button class="btn btn-ghost no-print" onclick="clearForm()">🗑 Clear</button>
+    <button class="btn btn-ghost no-print" onclick="saveToHistory()">💾 Save Record</button>
+    <button class="btn btn-ghost no-print" onclick="window.print()">🖨 Print</button>
+  </div>
+</div>
+
+<!-- MODE TABS -->
+<div class="mode-bar no-print">
+  <button class="mode-btn active" onclick="switchMode('jr')" id="tab-jr">Junior Coach (JC1 / JC2 / JC3)</button>
+  <button class="mode-btn" onclick="switchMode('jrpro')" id="tab-jrpro">Jr Pro (JP1 / JP2 / JP3)</button>
+  <button class="mode-btn" onclick="switchMode('staff')" id="tab-staff">Staff Pro (Level 1 – Level 4)</button>
+  <button class="mode-btn" onclick="switchMode('history')" id="tab-history">📋 Saved Records</button>
+  <button class="mode-btn" onclick="switchMode('policy')" id="tab-policy">📜 Code of Conduct</button>
+</div>
+
+<div class="container">
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- JR COACH PANEL -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="tab-panel active" id="panel-jr">
+
+  <!-- Candidate Info -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Candidate Information</div>
+    </div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="form-group"><label class="form-label">Candidate Name</label><input class="form-input" id="jr_name" placeholder="Full name" oninput="calcJr()"></div>
+        <div class="form-group"><label class="form-label">Applying For</label>
+          <select class="form-select" id="jr_level" onchange="calcJr()">
+            <option value="JC1">Junior Coach 1 (Ages 14+)</option>
+            <option value="JC2">Junior Coach 2 (Ages 14+)</option>
+            <option value="JC3" selected>Junior Coach 3 (Ages 16–22)</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Evaluation Date</label><input class="form-input" id="jr_date" type="date" oninput="calcJr()"></div>
+      </div>
+      <div class="info-grid">
+        <div class="form-group"><label class="form-label">Evaluator</label><input class="form-input" id="jr_eval" placeholder="Your name" oninput="calcJr()"></div>
+        <div class="form-group"><label class="form-label">Age</label><input class="form-input" id="jr_age" type="number" placeholder="Age" min="14" max="25" oninput="calcJr()"></div>
+        <div class="form-group"><label class="form-label">Evaluation Type</label>
+          <select class="form-select" id="jr_type" onchange="calcJr()">
+            <option>Hiring Interview</option>
+            <option>Post-Observation (2 sessions)</option>
+            <option>Session Review</option>
+            <option>Promotion Review</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Result Bar -->
+  <div id="jr_result_bar" class="result-bar">
+    <div class="result-total"><div class="big" id="jr_total">0</div><div class="lbl">of 100 pts</div></div>
+    <div class="result-grade"><div class="grade-badge grade-D" id="jr_grade_badge">—</div><div style="font-size:11px;opacity:.7;margin-top:6px;text-transform:uppercase;letter-spacing:.5px">Grade</div></div>
+    <div class="result-detail">
+      <div class="result-title" id="jr_result_title">Complete scoring below</div>
+      <div class="result-desc" id="jr_result_desc">Score each category based on direct observation or interview responses.</div>
+      <div class="result-action" id="jr_result_action">—</div>
+    </div>
+    <div id="jr_pay_display" style="text-align:center">
+      <div style="font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Suggested Pay</div>
+      <div style="font-size:28px;font-weight:700" id="jr_pay_big">—</div>
+      <div style="font-size:10px;opacity:.6" id="jr_pay_formula">per hour</div>
+    </div>
+  </div>
+
+  <!-- Scoring Categories -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Scoring Categories — 100 Points Total</div>
+      <span style="font-size:11px;color:#888">Score each category based on observation. Hover rubric for scoring guide.</span>
+    </div>
+    <div class="card-body score-section">
+
+      <!-- Cat 1 -->
+      <div class="score-row">
+        <div class="cat-num">1</div>
+        <div class="cat-info">
+          <div class="cat-name">Reliability & Professionalism</div>
+          <div class="cat-desc">Punctuality, communication, no-shows, professional conduct on and off court.</div>
+          <div class="rubric">
+            <span class="rubric-item">16–20: Always on time, communicates proactively, zero no-shows</span>
+            <span class="rubric-item">11–15: Usually reliable, rare lates, notifies lead pro when needed</span>
+            <span class="rubric-item">6–10: Occasionally late, improving with reminders</span>
+            <span class="rubric-item">0–5: Frequent tardiness, no-shows, fails to communicate</span>
+          </div>
+          <div class="cat-max">Max: 20 pts</div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="jr_c1" min="0" max="20" value="0" oninput="clamp(this,0,20);calcJr()">
+          <span class="score-max-label">out of 20</span>
+          <input type="range" class="score-slider" id="jr_c1_s" min="0" max="20" value="0" oninput="document.getElementById('jr_c1').value=this.value;calcJr()">
+        </div>
+      </div>
+
+      <!-- Cat 2 -->
+      <div class="score-row">
+        <div class="cat-num">2</div>
+        <div class="cat-info">
+          <div class="cat-name">Court Management & Safety</div>
+          <div class="cat-desc">Organized, safe court independently. Players always on task. Spacing and rotation awareness.</div>
+          <div class="rubric">
+            <span class="rubric-item">16–20: Runs safe court independently, players always on task</span>
+            <span class="rubric-item">11–15: Manages well with minimal supervision, safety priority</span>
+            <span class="rubric-item">6–10: Basic control, still learning spacing and rotation</span>
+            <span class="rubric-item">0–5: Needs constant supervision, safety concerns observed</span>
+          </div>
+          <div class="cat-max">Max: 20 pts</div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="jr_c2" min="0" max="20" value="0" oninput="clamp(this,0,20);calcJr()">
+          <span class="score-max-label">out of 20</span>
+          <input type="range" class="score-slider" id="jr_c2_s" min="0" max="20" value="0" oninput="document.getElementById('jr_c2').value=this.value;calcJr()">
+        </div>
+      </div>
+
+      <!-- Cat 3 -->
+      <div class="score-row">
+        <div class="cat-num">3</div>
+        <div class="cat-info">
+          <div class="cat-name">Teaching & Demonstration</div>
+          <div class="cat-desc">Clear demos, age-appropriate language, adapts drills on the fly.</div>
+          <div class="rubric">
+            <span class="rubric-item">16–20: Clear demos, adapts drills on the fly</span>
+            <span class="rubric-item">11–15: Solid demos, simple explanations, improving variety</span>
+            <span class="rubric-item">6–10: Can demo but struggles to explain or adapt for age</span>
+            <span class="rubric-item">0–5: Unclear demos, players confused or disengaged</span>
+          </div>
+          <div class="cat-max">Max: 20 pts</div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="jr_c3" min="0" max="20" value="0" oninput="clamp(this,0,20);calcJr()">
+          <span class="score-max-label">out of 20</span>
+          <input type="range" class="score-slider" id="jr_c3_s" min="0" max="20" value="0" oninput="document.getElementById('jr_c3').value=this.value;calcJr()">
+        </div>
+      </div>
+
+      <!-- Cat 4 -->
+      <div class="score-row">
+        <div class="cat-num">4</div>
+        <div class="cat-info">
+          <div class="cat-name">Player Engagement & Energy</div>
+          <div class="cat-desc">High positive energy every session. Players visibly excited to return.</div>
+          <div class="rubric">
+            <span class="rubric-item">16–20: High energy every session, players excited to return</span>
+            <span class="rubric-item">11–15: Consistently encouraging, most players engaged</span>
+            <span class="rubric-item">6–10: Inconsistent energy, some players disengaged</span>
+            <span class="rubric-item">0–5: Low/flat/negative energy on court</span>
+          </div>
+          <div class="cat-max">Max: 20 pts</div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="jr_c4" min="0" max="20" value="0" oninput="clamp(this,0,20);calcJr()">
+          <span class="score-max-label">out of 20</span>
+          <input type="range" class="score-slider" id="jr_c4_s" min="0" max="20" value="0" oninput="document.getElementById('jr_c4').value=this.value;calcJr()">
+        </div>
+      </div>
+
+      <!-- Cat 5 -->
+      <div class="score-row">
+        <div class="cat-num">5</div>
+        <div class="cat-info">
+          <div class="cat-name">Communication & Teamwork</div>
+          <div class="cat-desc">Proactively updates lead pro, great team player, handles issues calmly.</div>
+          <div class="rubric">
+            <span class="rubric-item">9–10: Proactive updates, great team player</span>
+            <span class="rubric-item">7–8: Communicates well when prompted</span>
+            <span class="rubric-item">4–6: Developing skills, improving with coaching</span>
+            <span class="rubric-item">0–3: Needs frequent redirection, communication gaps</span>
+          </div>
+          <div class="cat-max">Max: 10 pts</div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="jr_c5" min="0" max="10" value="0" oninput="clamp(this,0,10);calcJr()">
+          <span class="score-max-label">out of 10</span>
+          <input type="range" class="score-slider" id="jr_c5_s" min="0" max="10" value="0" oninput="document.getElementById('jr_c5').value=this.value;calcJr()">
+        </div>
+      </div>
+
+      <!-- Cat 6 -->
+      <div class="score-row">
+        <div class="cat-num">6</div>
+        <div class="cat-info">
+          <div class="cat-name">Growth & Initiative</div>
+          <div class="cat-desc">Self-driven learner — watches other coaches, asks questions, implements feedback immediately.</div>
+          <div class="rubric">
+            <span class="rubric-item">9–10: Self-driven, watches coaches, implements feedback immediately</span>
+            <span class="rubric-item">7–8: Actively seeks improvement, responds to all feedback</span>
+            <span class="rubric-item">4–6: Open to feedback but needs prompting to self-reflect</span>
+            <span class="rubric-item">0–3: Resistant to feedback or passive about development</span>
+          </div>
+          <div class="cat-max">Max: 10 pts</div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="jr_c6" min="0" max="10" value="0" oninput="clamp(this,0,10);calcJr()">
+          <span class="score-max-label">out of 10</span>
+          <input type="range" class="score-slider" id="jr_c6_s" min="0" max="10" value="0" oninput="document.getElementById('jr_c6').value=this.value;calcJr()">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Grade Reference -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Grade Thresholds & Pay Formula</div></div>
+    <div class="card-body">
+      <table class="grade-table">
+        <thead><tr><th>Grade</th><th>Score</th><th>Profile</th><th>JC1 Pay ($10–$13)</th><th>JC2 Pay ($13–$15)</th><th>JC3 Pay ($15–$20)</th></tr></thead>
+        <tbody>
+          <tr><td><span class="grade-pill g-a">A</span></td><td><strong>85–100</strong></td><td>Exceptional. Model reliability, great teaching, kids love them. Ready to advance.</td><td>$12.55–$13.00</td><td>$14.70–$15.00</td><td>$19.25–$20.00</td></tr>
+          <tr><td><span class="grade-pill g-b">B</span></td><td><strong>70–84</strong></td><td>Strong performer. Reliable, engaged, improving consistently.</td><td>$11.10–$12.52</td><td>$13.40–$14.68</td><td>$18.50–$19.20</td></tr>
+          <tr><td><span class="grade-pill g-c">C</span></td><td><strong>50–69</strong></td><td>Developing. Shows promise but has clear gaps. Needs structured mentorship.</td><td>$10.00–$11.07</td><td>$13.00–$13.38</td><td>$15.00–$18.45</td></tr>
+          <tr><td><span class="grade-pill g-d">D</span></td><td><strong>&lt;50</strong></td><td>Struggling. Evaluate fit. Intensive weekly mentorship. Re-score in 4 weeks.</td><td>$10.00 floor</td><td>$13.00 floor</td><td>$15.00 floor</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px;padding:10px 14px;background:#f0f7ff;border-radius:8px;font-size:12px;color:#1F3864;line-height:1.8">
+        <strong>Pay Formula:</strong> &nbsp;
+        JC1 = $10.00 + (Score ÷ 100) × $3.00 &nbsp;|&nbsp;
+        JC2 = $13.00 + (Score ÷ 100) × $2.00 &nbsp;|&nbsp;
+        JC3 = $15.00 + (Score ÷ 100) × $5.00 &nbsp;|&nbsp;
+        Round to nearest $0.25 · Re-score every session
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes & Decision -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Evaluator Notes & Hiring Decision</div></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div class="form-group"><label class="form-label">Strengths Observed</label><textarea class="form-textarea" id="jr_strengths" placeholder="Key strengths noted during evaluation…"></textarea></div>
+        <div class="form-group"><label class="form-label">Development Areas</label><textarea class="form-textarea" id="jr_gaps" placeholder="Primary areas needing improvement…"></textarea></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+        <div class="form-group"><label class="form-label">Recommended Action</label>
+          <select class="form-select" id="jr_decision">
+            <option>✅ Hire — Recommended</option>
+            <option>✅ Hire — With Conditions</option>
+            <option>⏳ Hold — Re-evaluate in 2 sessions</option>
+            <option>❌ Do Not Hire</option>
+            <option>⬆ Advance to Next Level</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Mentor Assigned</label><input class="form-input" id="jr_mentor" placeholder="Lead pro name"></div>
+        <div class="form-group"><label class="form-label">Follow-up Date</label><input class="form-input" id="jr_followup" type="date"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end panel-jr -->
+
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- STAFF PRO PANEL -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="panel-staff">
+
+  <!-- Candidate Info -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Candidate / Coach Information</div></div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="sp_name" placeholder="Full name" oninput="calcSp()"></div>
+        <div class="form-group"><label class="form-label">Level & Stage</label>
+          <select class="form-select" id="sp_level" onchange="calcSp()">
+            <optgroup label="── Level 1 Staff Pro ──">
+              <option value="L1A">Level 1A — Starting (new hire)</option>
+              <option value="L1B">Level 1B — Doing (building experience)</option>
+              <option value="L1C">Level 1C — Almost Mastering (ready for L2)</option>
+            </optgroup>
+            <optgroup label="── Level 2 Staff Pro ──">
+              <option value="L2A">Level 2A — Starting Level 2</option>
+              <option value="L2B">Level 2B — Doing</option>
+              <option value="L2C">Level 2C — Almost Mastering (ready for L3)</option>
+            </optgroup>
+            <optgroup label="── Level 3 Staff Pro ──">
+              <option value="L3A">Level 3A — Starting Level 3</option>
+              <option value="L3B">Level 3B — Doing</option>
+              <option value="L3C">Level 3C — Almost Mastering (ready for L4)</option>
+            </optgroup>
+            <optgroup label="── Level 4 Staff Pro ──">
+              <option value="L4A">Level 4A — Starting Level 4</option>
+              <option value="L4B" selected>Level 4B — Doing</option>
+              <option value="L4C">Level 4C — Almost Mastering (Master Coach eligible)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Evaluation Date</label><input class="form-input" id="sp_date" type="date" oninput="calcSp()"></div>
+      </div>
+      <div class="info-grid">
+        <div class="form-group"><label class="form-label">Evaluator</label><input class="form-input" id="sp_eval" placeholder="Your name"></div>
+        <div class="form-group"><label class="form-label">Employment Type</label>
+          <select class="form-select" id="sp_ft">
+            <option>Full-Time</option>
+            <option>Part-Time</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Evaluation Type</label>
+          <select class="form-select" id="sp_type">
+            <option>Hiring Interview</option>
+            <option>Session Review</option>
+            <option>Promotion Review</option>
+            <option>Annual Review</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- HOURS TRACKING -->
+      <div style="margin-top:16px;padding:14px 16px;background:#f0f7ff;border-radius:10px;border:1px solid #c0d8f0">
+        <div style="font-size:11px;font-weight:700;color:#1F3864;text-transform:uppercase;letter-spacing:.7px;margin-bottom:12px">📊 Hours Tracking (Current / Target)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;align-items:end">
+          <div class="form-group">
+            <label class="form-label">Clinic Hrs / Week</label>
+            <input class="form-input" id="sp_clinic_hrs" type="number" min="0" max="40" step=".5" placeholder="0.0" oninput="calcSp()">
+            <span style="font-size:10px;color:#2E75B6;margin-top:3px">Target: 15–20 hrs (L2–L4)</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Private Hrs / Week</label>
+            <input class="form-input" id="sp_priv_hrs" type="number" min="0" max="40" step=".5" placeholder="0.0" oninput="calcSp()">
+            <span style="font-size:10px;color:#8e44ad;margin-top:3px">Target: 15–20 hrs (L2–L4)</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Total Hrs / Week</label>
+            <div style="border:2px solid #d0d8e4;border-radius:7px;padding:9px 12px;font-size:16px;font-weight:700;color:#1a1a2e;background:#fff" id="sp_total_hrs_display">—</div>
+            <span style="font-size:10px;color:#375623;margin-top:3px">Target: 35+ hrs (L2–L4)</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Hours Status</label>
+            <div id="sp_hrs_badge" style="padding:9px 12px;border-radius:7px;font-size:12px;font-weight:700;text-align:center;background:#f0f0f0;color:#888">Enter hours</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Result Bar -->
+  <div id="sp_result_bar" class="result-bar">
+    <div class="result-total"><div class="big" id="sp_total">0</div><div class="lbl">of 100 pts</div></div>
+    <div class="result-grade"><div class="grade-badge grade-D" id="sp_grade_badge">—</div><div style="font-size:11px;opacity:.7;margin-top:6px;text-transform:uppercase;letter-spacing:.5px">Overall Grade</div></div>
+    <div class="result-detail">
+      <div class="result-title" id="sp_result_title">Complete scoring below</div>
+      <div class="result-desc" id="sp_result_desc">Score each category based on interview, observation, and reference checks.</div>
+      <div class="result-action" id="sp_result_action">—</div>
+    </div>
+    <!-- STAGE STATUS BOX -->
+    <div style="text-align:center;min-width:160px">
+      <div style="font-size:10px;opacity:.7;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">Stage Status</div>
+      <div id="sp_stage_box" style="border-radius:10px;padding:10px 14px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3)">
+        <div style="font-size:18px;font-weight:700;line-height:1" id="sp_stage_status">—</div>
+        <div style="font-size:10px;margin-top:4px;opacity:.85;line-height:1.3" id="sp_stage_range">Select level to see threshold</div>
+      </div>
+      <div style="font-size:10px;opacity:.6;margin-top:5px;line-height:1.3" id="sp_verdict">—</div>
+    </div>
+  </div>
+
+  <!-- Progress by category -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-body" style="padding:14px 22px">
+      <div id="sp_progress_bars" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 24px"></div>
+    </div>
+  </div>
+
+  <!-- Scoring Categories -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Scoring Categories — 100 Points Total</div>
+      <span style="font-size:11px;color:#888">A–F: 10 pts each &nbsp;|&nbsp; G–H: 10 pts each (Value Tracks) &nbsp;|&nbsp; I: 20 pts (Group Leadership — the rare skill)</span>
+    </div>
+    <div class="card-body score-section">
+
+      <!-- Cat A: Technical Excellence -->
+      <div class="score-row">
+        <div class="cat-num" style="background:#1F3864;font-size:13px">A</div>
+        <div class="cat-info">
+          <div class="cat-name">Technical Excellence <span style="color:#888;font-weight:400;font-size:11px">— 10 pts</span></div>
+          <div class="cat-desc">Playing background, stroke knowledge, tactical IQ, and physical development. High-performance juniors need coaches who have actually competed at a high level — not just someone who played college tennis fifteen years ago and stopped learning.</div>
+          <div class="rubric">
+            <span class="rubric-item">9–10: Competed professionally or high D1; deep tactical and technical library; actively studies the modern game</span>
+            <span class="rubric-item">7–8: Strong competitive background; solid technical knowledge; can teach all strokes at high level</span>
+            <span class="rubric-item">4–6: Adequate background; knows fundamentals; some gaps in high-performance application</span>
+            <span class="rubric-item">0–3: Limited competitive experience; technical knowledge needs significant development</span>
+          </div>
+          <div class="cat-max">Max: 10 pts</div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="sp_c1" min="0" max="10" value="0" oninput="clamp(this,0,10);calcSp()">
+          <span class="score-max-label">out of 10</span>
+          <input type="range" class="score-slider" id="sp_c1_s" min="0" max="10" value="0" oninput="document.getElementById('sp_c1').value=this.value;calcSp()">
+        </div>
+      </div>
+
+      <!-- Cat B: Youth Coaching & Child Development -->
+      <div class="score-row">
+        <div class="cat-num" style="background:#375623;font-size:13px">B</div>
+        <div class="cat-info">
+          <div class="cat-name">Youth Coaching & Child Development <span style="color:#C0392B;font-size:11px;font-weight:700"> ★ NON-NEGOTIABLE</span> <span style="color:#888;font-weight:400;font-size:11px">— 10 pts</span></div>
+          <div class="cat-desc">Where most technically brilliant coaches fail. Can they communicate to a nervous ten-year-old? Do they understand that a kid losing confidence needs something completely different than a kid who's coasting? <strong>Watch this live during the audition — you cannot fake it.</strong></div>
+          <div class="rubric">
+            <span class="rubric-item">9–10: Naturally connects with kids at every age; adjusts communication instinctively; kids light up with them</span>
+            <span class="rubric-item">7–8: Strong with most age groups; understands confidence-building vs. challenge; adapts well</span>
+            <span class="rubric-item">4–6: Decent with kids but uses adult-level language or one-size-fits-all approach; coachable</span>
+            <span class="rubric-item">0–3: Struggles to reach kids; impatient, unclear, or fails to read emotional state of young players</span>
+          </div>
+          <div class="cat-max">Max: 10 pts &nbsp;·&nbsp; <span style="color:#C0392B">Minimum 5 required — below this is automatic disqualifier</span></div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="sp_c2" min="0" max="10" value="0" oninput="clamp(this,0,10);calcSp()">
+          <span class="score-max-label">out of 10</span>
+          <input type="range" class="score-slider" id="sp_c2_s" min="0" max="10" value="0" oninput="document.getElementById('sp_c2').value=this.value;calcSp()">
+        </div>
+      </div>
+
+      <!-- Cat C: Coachability & Growth Mindset -->
+      <div class="score-row">
+        <div class="cat-num" style="background:#C0392B;font-size:13px">C</div>
+        <div class="cat-info">
+          <div class="cat-name">Coachability & Growth Mindset <span style="color:#C0392B;font-size:11px;font-weight:700"> ★ NON-NEGOTIABLE</span> <span style="color:#888;font-weight:400;font-size:11px">— 10 pts</span></div>
+          <div class="cat-desc">Your filter for coaches who default to their own instincts and resist your system. <strong>Interview question: "Tell me about a time you disagreed with how something was done — what did you do?" — this will reveal everything.</strong></div>
+          <div class="rubric">
+            <span class="rubric-item">9–10: Actively seeks feedback; changes behavior immediately; no ego about methodology; asks great questions</span>
+            <span class="rubric-item">7–8: Receptive to feedback; implements changes; occasional instinct to revert, but self-aware</span>
+            <span class="rubric-item">4–6: Accepts feedback when given directly; some resistance; needs repeated reinforcement</span>
+            <span class="rubric-item">0–3: Defaults to own instincts; resists methodology; justifies non-compliance; high management cost</span>
+          </div>
+          <div class="cat-max">Max: 10 pts &nbsp;·&nbsp; <span style="color:#C0392B">Minimum 5 required — below this is automatic disqualifier</span></div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="sp_c3" min="0" max="10" value="0" oninput="clamp(this,0,10);calcSp()" style="border-color:#C0392B">
+          <span class="score-max-label">out of 10</span>
+          <input type="range" class="score-slider" id="sp_c3_s" min="0" max="10" value="0" oninput="document.getElementById('sp_c3').value=this.value;calcSp()" style="accent-color:#C0392B">
+        </div>
+      </div>
+
+      <!-- Cat D: Communication & Relationships -->
+      <div class="score-row">
+        <div class="cat-num" style="background:#D4A017;font-size:13px">D</div>
+        <div class="cat-info">
+          <div class="cat-name">Communication & Relationships <span style="color:#888;font-weight:400;font-size:11px">— 10 pts</span></div>
+          <div class="cat-desc">Parents, teammates, and students. <strong>Parent communication is where you lose students, not on the court.</strong> Covers responsiveness, tone, ability to deliver hard feedback, and team chemistry.</div>
+          <div class="rubric">
+            <span class="rubric-item">9–10: Excellent parent communicator; students trust them; teammates want to work with them; de-escalates naturally</span>
+            <span class="rubric-item">7–8: Good communicator; occasional gaps with difficult parents; solid team member</span>
+            <span class="rubric-item">4–6: Adequate but reactive; needs prompting on parent updates; some peer tension possible</span>
+            <span class="rubric-item">0–3: Communication creates problems; parents complain; poor team dynamic or conflict patterns</span>
+          </div>
+          <div class="cat-max">Max: 10 pts</div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="sp_c4" min="0" max="10" value="0" oninput="clamp(this,0,10);calcSp()" style="border-color:#D4A017">
+          <span class="score-max-label">out of 10</span>
+          <input type="range" class="score-slider" id="sp_c4_s" min="0" max="10" value="0" oninput="document.getElementById('sp_c4').value=this.value;calcSp()" style="accent-color:#D4A017">
+        </div>
+      </div>
+
+      <!-- Cat E: Mission Alignment & Values -->
+      <div class="score-row">
+        <div class="cat-num" style="background:#5B2C8D;font-size:13px">E</div>
+        <div class="cat-info">
+          <div class="cat-name">Mission Alignment & Values <span style="color:#C0392B;font-size:11px;font-weight:700"> ★ NON-NEGOTIABLE</span> <span style="color:#888;font-weight:400;font-size:11px">— 10 pts</span></div>
+          <div class="cat-desc">For LEGACY, the diversity commitment is not optional — it is identity. Includes commitment to inclusive programming, equitable treatment of all students, and genuine belief in the mission of developing the whole child, not just the tennis player.</div>
+          <div class="rubric">
+            <span class="rubric-item">9–10: Lives the mission; actively champions inclusion; treats every student with equal investment; walks the talk</span>
+            <span class="rubric-item">7–8: Aligned with the mission; inclusive in practice; understands what Legacy stands for</span>
+            <span class="rubric-item">4–6: Generally agreeable but passive about mission; inclusion is not instinctive; needs reinforcement</span>
+            <span class="rubric-item">0–3: Values misalignment observed; exclusionary behavior or language; not a fit for Legacy's identity</span>
+          </div>
+          <div class="cat-max">Max: 10 pts &nbsp;·&nbsp; <span style="color:#C0392B">Minimum 5 required — below this is automatic disqualifier</span></div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="sp_c5" min="0" max="10" value="0" oninput="clamp(this,0,10);calcSp()" style="border-color:#5B2C8D">
+          <span class="score-max-label">out of 10</span>
+          <input type="range" class="score-slider" id="sp_c5_s" min="0" max="10" value="0" oninput="document.getElementById('sp_c5').value=this.value;calcSp()" style="accent-color:#5B2C8D">
+        </div>
+      </div>
+
+      <!-- Cat F: Professionalism & Reliability -->
+      <div class="score-row">
+        <div class="cat-num" style="background:#888;font-size:13px">F</div>
+        <div class="cat-info">
+          <div class="cat-name">Professionalism & Reliability <span style="color:#888;font-weight:400;font-size:11px">— 10 pts</span></div>
+          <div class="cat-desc">The baseline. <strong>Reference check tip: if a previous employer mentions punctuality unprompted, it has been a problem.</strong> Covers show-up rate, court readiness, appearance, and professional conduct.</div>
+          <div class="rubric">
+            <span class="rubric-item">9–10: Never late, always prepared, professional in all communications, references praise reliability unprompted</span>
+            <span class="rubric-item">7–8: Consistently professional; rare issues quickly corrected; references confirm reliability</span>
+            <span class="rubric-item">4–6: Generally reliable but notable lapses; punctuality mentioned in references; needs reminders</span>
+            <span class="rubric-item">0–3: Pattern of lateness, no-shows, or unprofessional conduct; references raised concerns</span>
+          </div>
+          <div class="cat-max">Max: 10 pts</div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="sp_c6" min="0" max="10" value="0" oninput="clamp(this,0,10);calcSp()">
+          <span class="score-max-label">out of 10</span>
+          <input type="range" class="score-slider" id="sp_c6_s" min="0" max="10" value="0" oninput="document.getElementById('sp_c6').value=this.value;calcSp()">
+        </div>
+      </div>
+
+      <!-- DIVIDER: VALUE TRACKS -->
+      <div style="margin:10px -20px 4px;padding:10px 20px;background:#f0f7ff;border-top:2px solid #c0d8f0;border-bottom:2px solid #c0d8f0">
+        <div style="font-size:11px;font-weight:700;color:#1F3864;text-transform:uppercase;letter-spacing:.8px">Value Creation Tracks — "What value do you create?" not "Who do you coach?"</div>
+        <div style="font-size:11px;color:#555;margin-top:3px">Reward the track that matches what you actually do for the program. A coach can score on all three.</div>
+      </div>
+
+      <!-- Cat G: Development Track -->
+      <div class="score-row">
+        <div class="cat-num" style="background:#2E75B6;font-size:13px">G</div>
+        <div class="cat-info">
+          <div class="cat-name">Development Track <span style="color:#888;font-weight:400;font-size:11px">— 10 pts &nbsp;|&nbsp; Builds players from scratch → high level</span></div>
+          <div class="cat-desc">The backbone of the program. Coaches who invest in raw or early-stage players and move them up the ladder over time. Reward progression, not starting point. The player who goes from 3.0 to 4.5 under one coach is a major value creation.</div>
+          <div class="rubric">
+            <span class="rubric-item">9–10: Consistently advances players two or more levels; strong retention; families stay for years because of this coach specifically</span>
+            <span class="rubric-item">7–8: Clear track record of player progression; good retention; a few standout development stories</span>
+            <span class="rubric-item">4–6: Some development results; inconsistent across students; needs a more structured approach to tracking player growth</span>
+            <span class="rubric-item">0–3: Limited evidence of player development; players plateau or leave; no clear development philosophy</span>
+          </div>
+          <div class="cat-max">Max: 10 pts</div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="sp_c7" min="0" max="10" value="0" oninput="clamp(this,0,10);calcSp()" style="border-color:#2E75B6">
+          <span class="score-max-label">out of 10</span>
+          <input type="range" class="score-slider" id="sp_c7_s" min="0" max="10" value="0" oninput="document.getElementById('sp_c7').value=this.value;calcSp()" style="accent-color:#2E75B6">
+        </div>
+      </div>
+
+      <!-- Cat H: Performance Track -->
+      <div class="score-row">
+        <div class="cat-num" style="background:#7D3C98;font-size:13px">H</div>
+        <div class="cat-info">
+          <div class="cat-name">Performance Track <span style="color:#888;font-weight:400;font-size:11px">— 10 pts &nbsp;|&nbsp; Works with top competitive players</span></div>
+          <div class="cat-desc">Coaches working with tournament players, high-level juniors, or adults who compete. Reward results, retention, and advancement. A player who improves their UTR, reaches a new tournament level, or commits to a college program is a performance result.</div>
+          <div class="rubric">
+            <span class="rubric-item">9–10: Strong competitive results with players; high retention among serious players; measurable advancement (UTR, rankings, college)</span>
+            <span class="rubric-item">7–8: Solid results with competitive students; players improving and staying; some standout outcomes</span>
+            <span class="rubric-item">4–6: Works with competitive players but results are mixed; some attrition; needs clearer performance coaching approach</span>
+            <span class="rubric-item">0–3: Limited competitive coaching track record; not yet working at this level; results unclear</span>
+          </div>
+          <div class="cat-max">Max: 10 pts</div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="sp_c8" min="0" max="10" value="0" oninput="clamp(this,0,10);calcSp()" style="border-color:#7D3C98">
+          <span class="score-max-label">out of 10</span>
+          <input type="range" class="score-slider" id="sp_c8_s" min="0" max="10" value="0" oninput="document.getElementById('sp_c8').value=this.value;calcSp()" style="accent-color:#7D3C98">
+        </div>
+      </div>
+
+      <!-- Cat I: Group Leadership & Player Results — THE 20-POINT CATEGORY -->
+      <div class="score-row" style="background:linear-gradient(to right, #fffbf0, #fff8e8);border-radius:8px;padding:14px;margin:-4px -4px">
+        <div class="cat-num" style="background:#D4A017;font-size:13px;border:3px solid #b8860b;box-shadow:0 0 0 2px #ffe0803d">I</div>
+        <div class="cat-info">
+          <div class="cat-name" style="color:#7F4800">Group Leadership & Player Results <span style="color:#D4A017;font-size:12px;font-weight:700"> ★★ 20 POINTS — THE RARE SKILL</span></div>
+          <div class="cat-desc" style="color:#555">At Level 3 and Level 4, the ability to lead strong groups is what separates good coaches from great ones. <strong>You can be a great pro without this — but with it, you create disproportionate value.</strong> This is the person kids of every level seek out. Their group sessions fill. Their private lesson book is full. And the players they lead — whether in a 3.0 clinic or a TT1 session — walk away better. That combination is genuinely rare and worth double points.</div>
+          <div class="rubric">
+            <span class="rubric-item" style="background:#fffde0;border-color:#D4A017">17–20: L3/L4 groups run at the highest level independently; players of all abilities seek this coach out by name; both clinic AND private results are measurable and strong; the room changes when they step on court</span>
+            <span class="rubric-item">13–16: Strong group leader; good results across both formats; building the reputation where students seek them specifically — not quite a full pull yet</span>
+            <span class="rubric-item">7–12: Can run groups with support; some magnetism with certain player types; results in one area (group or private) but not consistently both</span>
+            <span class="rubric-item">0–6: Group leadership is a gap; players don't organically seek them out; limited evidence of impact across both formats — not yet at L3/L4 group standard</span>
+          </div>
+          <div class="cat-max" style="color:#D4A017;font-weight:700">Max: 20 pts &nbsp;·&nbsp; Required at L3 and above for lead group designation</div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="sp_c9" min="0" max="20" value="0" oninput="clamp(this,0,20);calcSp()" style="border-color:#D4A017;font-size:22px;width:100px">
+          <span class="score-max-label">out of 20</span>
+          <input type="range" class="score-slider" id="sp_c9_s" min="0" max="20" value="0" oninput="document.getElementById('sp_c9').value=this.value;calcSp()" style="accent-color:#D4A017">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Grade Reference -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Grade Thresholds & Legacy YTE Actions</div></div>
+    <div class="card-body">
+      <table class="grade-table">
+        <thead><tr><th>Grade</th><th>Score</th><th>Verdict</th><th>Profile</th><th>Legacy YTE Action</th></tr></thead>
+        <tbody>
+          <tr><td><span class="grade-pill g-a">A</span></td><td><strong>85–100</strong></td><td>Hire Immediately</td><td>Exceptional across all categories. Strong on the non-negotiables (B, C, E). Natural fit for Legacy culture. Likely scoring 15+ on category I.</td><td>Offer at top of pay band. Assign lead group role. Mentor incoming candidates.</td></tr>
+          <tr><td><span class="grade-pill g-b">B</span></td><td><strong>70–84</strong></td><td>Strong Hire</td><td>Solid across most categories. Clear strengths. Minor gaps a development plan addresses.</td><td>Offer with specific development targets. Quarterly check-ins. High upside candidate.</td></tr>
+          <tr><td><span class="grade-pill g-c">C</span></td><td><strong>55–69</strong></td><td>Conditional Hire</td><td>Passes baseline. One or two areas need significant work. Close mentorship required.</td><td>Hire at entry rate. Assign senior mentor. 60-day onboarding. Re-score at session end.</td></tr>
+          <tr><td><span class="grade-pill g-d">D</span></td><td><strong>&lt;55</strong></td><td>Do Not Hire</td><td>Too many gaps or critical failure in B, C, or E. Cost of development exceeds benefit right now.</td><td>Do not hire for Staff Pro. Consider Jr Coach pipeline if appropriate. Re-apply next session.</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px;padding:10px 14px;background:#fff8f0;border:1px solid #f0c080;border-radius:8px;font-size:12px;color:#7F3700;line-height:1.7">
+        <strong>⚠ Non-negotiables:</strong> A score below <strong>5/10</strong> in <strong>B</strong> (Youth Coaching), <strong>C</strong> (Coachability), or <strong>E</strong> (Mission Alignment) is an automatic disqualifier regardless of overall score — these cannot be trained at the pace we need. &nbsp;|&nbsp; <strong>Category I score of 13+</strong> is required for L3/L4 lead group designation.
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes & Decision -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Evaluator Notes & Decision</div></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div class="form-group"><label class="form-label">Strengths Observed</label><textarea class="form-textarea" id="sp_strengths" placeholder="Key strengths from audition, interview, references…"></textarea></div>
+        <div class="form-group"><label class="form-label">Development Plan / Conditions</label><textarea class="form-textarea" id="sp_devplan" placeholder="Specific goals, required mentorship, check-in milestones…"></textarea></div>
+      </div>
+      <div style="margin-bottom:14px;padding:10px 14px;background:#f5f5f5;border-radius:8px">
+        <div style="font-size:10px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">Coachability Red Flags (check all that apply)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="rf1"> Blamed others when describing past disagreements</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="rf2"> Couldn't name a coach or mentor who shaped them</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="rf3"> Dismissed structured methodology in favor of "feel"</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="rf4"> Mentioned punctuality issue in reference (unprompted)</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="rf5"> Discomfort or defensiveness around diversity questions</label>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+        <div class="form-group"><label class="form-label">Decision</label>
+          <select class="form-select" id="sp_decision">
+            <option>✅ Hire — Recommended</option>
+            <option>✅ Hire — With Development Plan</option>
+            <option>⏳ Hold — Second Interview / Audition</option>
+            <option>⬆ Promote to Next Level</option>
+            <option>❌ Do Not Hire</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Mentor Assigned</label><input class="form-input" id="sp_mentor" placeholder="Lead pro name"></div>
+        <div class="form-group"><label class="form-label">Follow-up / Review Date</label><input class="form-input" id="sp_followup" type="date"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end panel-staff -->
+
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- JR PRO PANEL -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="panel-jrpro">
+
+  <!-- Candidate Info -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Jr Pro — Candidate Information <span style="font-size:11px;color:#888;font-weight:400;margin-left:6px">Ages 14–21 · On the path to Staff Pro</span></div></div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="form-group"><label class="form-label">Name</label><input class="form-input" id="jp_name" placeholder="Full name" oninput="calcJrPro()"></div>
+        <div class="form-group"><label class="form-label">Level & Stage</label>
+          <select class="form-select" id="jp_level" onchange="calcJrPro()">
+            <optgroup label="── Jr Pro Level 1 ──">
+              <option value="JP1A">JP1A — Starting (brand new Jr Pro)</option>
+              <option value="JP1B">JP1B — Doing (building reps)</option>
+              <option value="JP1C">JP1C — Almost Mastering (ready for JP2)</option>
+            </optgroup>
+            <optgroup label="── Jr Pro Level 2 ──">
+              <option value="JP2A">JP2A — Starting Level 2</option>
+              <option value="JP2B">JP2B — Doing</option>
+              <option value="JP2C">JP2C — Almost Mastering (ready for JP3)</option>
+            </optgroup>
+            <optgroup label="── Jr Pro Level 3 ──">
+              <option value="JP3A">JP3A — Starting Level 3</option>
+              <option value="JP3B">JP3B — Doing</option>
+              <option value="JP3C" selected>JP3C — Almost Mastering (Staff Pro eligible)</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Evaluation Date</label><input class="form-input" id="jp_date" type="date" oninput="calcJrPro()"></div>
+      </div>
+      <div class="info-grid">
+        <div class="form-group"><label class="form-label">Evaluator</label><input class="form-input" id="jp_eval" placeholder="Your name"></div>
+        <div class="form-group"><label class="form-label">Age</label><input class="form-input" id="jp_age" type="number" placeholder="14–21" min="14" max="21" oninput="calcJrPro()"></div>
+        <div class="form-group"><label class="form-label">Evaluation Type</label>
+          <select class="form-select" id="jp_type" onchange="calcJrPro()">
+            <option>Hiring Interview</option>
+            <option>Post-Observation (2 sessions)</option>
+            <option>Session Review</option>
+            <option>Promotion Review</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Result Bar -->
+  <div id="jp_result_bar" class="result-bar">
+    <div class="result-total"><div class="big" id="jp_total">0</div><div class="lbl">of 100 pts</div></div>
+    <div class="result-grade"><div class="grade-badge grade-D" id="jp_grade_badge">—</div><div style="font-size:11px;opacity:.7;margin-top:6px;text-transform:uppercase;letter-spacing:.5px">Grade</div></div>
+    <div class="result-detail">
+      <div class="result-title" id="jp_result_title">Complete scoring below</div>
+      <div class="result-desc" id="jp_result_desc">Score each category based on direct observation. Lower scores are still impressive — an 80 at JP3 is genuinely exceptional.</div>
+      <div class="result-action" id="jp_result_action">—</div>
+    </div>
+    <!-- STAGE STATUS BOX -->
+    <div style="text-align:center;min-width:160px">
+      <div style="font-size:10px;opacity:.7;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">Stage Status</div>
+      <div id="jp_stage_box" style="border-radius:10px;padding:10px 14px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.3)">
+        <div style="font-size:18px;font-weight:700;line-height:1" id="jp_stage_status">—</div>
+        <div style="font-size:10px;margin-top:4px;opacity:.85;line-height:1.3" id="jp_stage_range">Select level to see threshold</div>
+      </div>
+      <div style="font-size:10px;opacity:.6;margin-top:5px;line-height:1.3" id="jp_verdict">—</div>
+    </div>
+    <div id="jp_pay_display" style="text-align:center">
+      <div style="font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">Suggested Pay</div>
+      <div style="font-size:28px;font-weight:700" id="jp_pay_big">—</div>
+      <div style="font-size:10px;opacity:.6" id="jp_pay_formula">per hour</div>
+    </div>
+  </div>
+
+  <!-- Progress by category -->
+  <div class="card" style="margin-bottom:20px">
+    <div class="card-body" style="padding:14px 22px">
+      <div id="jp_progress_bars" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 24px"></div>
+    </div>
+  </div>
+
+  <!-- Scoring Categories -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Scoring Categories — 100 Points Total</div>
+      <span style="font-size:11px;color:#888">Cats 1–2: 15 pts each &nbsp;|&nbsp; Cats 3–5: 20 pts each (★ non-negotiable core) &nbsp;|&nbsp; Cat 6: 10 pts</span>
+    </div>
+    <div class="card-body score-section">
+
+      <!-- Cat 1: Tennis Skill & Knowledge -->
+      <div class="score-row">
+        <div class="cat-num" style="background:#1F3864;font-size:12px">1</div>
+        <div class="cat-info">
+          <div class="cat-name">Tennis Skill & Knowledge <span style="color:#888;font-weight:400;font-size:11px">— 15 pts</span></div>
+          <div class="cat-desc">Their own game. Can they hit every shot? Can they demonstrate convincingly? Do they understand WHY? A Jr Pro needs to be a credible player — not world-class, but believable. High-level juniors see through it immediately if they can't back it up.</div>
+          <div class="rubric">
+            <span class="rubric-item">13–15: High-level junior competitor (14U–18U tournaments), strong technical library, understands tactics and can explain them clearly</span>
+            <span class="rubric-item">10–12: Active competitor, solid fundamentals, can demo most strokes credibly, some gaps in advanced applications</span>
+            <span class="rubric-item">6–9: Club/school tennis background, can demo basics, limited high-performance knowledge</span>
+            <span class="rubric-item">0–5: Minimal competitive background; struggles to demonstrate; players may question credibility</span>
+          </div>
+          <div class="cat-max">Max: 15 pts</div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="jp_c1" min="0" max="15" value="0" oninput="clamp(this,0,15);calcJrPro()">
+          <span class="score-max-label">out of 15</span>
+          <input type="range" class="score-slider" id="jp_c1_s" min="0" max="15" value="0" oninput="document.getElementById('jp_c1').value=this.value;calcJrPro()">
+        </div>
+      </div>
+
+      <!-- Cat 2: Energy & Court Presence -->
+      <div class="score-row">
+        <div class="cat-num" style="background:#2E75B6;font-size:12px">2</div>
+        <div class="cat-info">
+          <div class="cat-name">Energy & Court Presence <span style="color:#888;font-weight:400;font-size:11px">— 15 pts</span></div>
+          <div class="cat-desc">Is this someone kids WANT to be around? Do they bring the court to life? At 14–21, energy is the Jr Pro's greatest natural asset. <strong>Watch them run a 5-minute warm-up drill — it tells you everything about court presence.</strong></div>
+          <div class="rubric">
+            <span class="rubric-item">13–15: Magnetic energy; court immediately comes alive when they step on; kids naturally respond and follow their lead without being told to</span>
+            <span class="rubric-item">10–12: Consistent positive energy; most players engaged and enthusiastic; builds good court atmosphere</span>
+            <span class="rubric-item">6–9: Good on good days; inconsistent energy; some players disengage; needs to develop presence</span>
+            <span class="rubric-item">0–5: Flat, distracted, or visibly uncomfortable on court; players don't respond to them; no observable enthusiasm</span>
+          </div>
+          <div class="cat-max">Max: 15 pts</div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="jp_c2" min="0" max="15" value="0" oninput="clamp(this,0,15);calcJrPro()" style="border-color:#2E75B6">
+          <span class="score-max-label">out of 15</span>
+          <input type="range" class="score-slider" id="jp_c2_s" min="0" max="15" value="0" oninput="document.getElementById('jp_c2').value=this.value;calcJrPro()" style="accent-color:#2E75B6">
+        </div>
+      </div>
+
+      <!-- Cat 3: Player Connection & Teaching Instinct -->
+      <div class="score-row">
+        <div class="cat-num" style="background:#375623;font-size:12px">3</div>
+        <div class="cat-info">
+          <div class="cat-name">Player Connection & Teaching Instinct <span style="color:#C0392B;font-size:11px;font-weight:700"> ★ NON-NEGOTIABLE</span> <span style="color:#888;font-weight:400;font-size:11px">— 20 pts</span></div>
+          <div class="cat-desc">Can they reach kids of different ages and abilities? This is the make-or-break skill. <strong>Test it live: ask them to explain the same concept to a 7-year-old and a 14-year-old back-to-back. The adjustment — or lack of it — reveals everything.</strong></div>
+          <div class="rubric">
+            <span class="rubric-item">17–20: Natural with kids of all ages; uses age-appropriate language instinctively; players trust them; younger kids especially light up around them</span>
+            <span class="rubric-item">13–16: Connects well with most age groups; adjusts communication when coached; building strong instinct session over session</span>
+            <span class="rubric-item">8–12: Some natural connection; struggles with younger kids or certain player temperaments; growing with experience and guidance</span>
+            <span class="rubric-item">0–7: Defaults to adult language; can't adjust style; players disengage or look confused; not yet ready for this role</span>
+          </div>
+          <div class="cat-max">Max: 20 pts &nbsp;·&nbsp; <span style="color:#C0392B">Minimum 8 required — below this is automatic disqualifier</span></div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="jp_c3" min="0" max="20" value="0" oninput="clamp(this,0,20);calcJrPro()" style="border-color:#375623">
+          <span class="score-max-label">out of 20</span>
+          <input type="range" class="score-slider" id="jp_c3_s" min="0" max="20" value="0" oninput="document.getElementById('jp_c3').value=this.value;calcJrPro()" style="accent-color:#375623">
+        </div>
+      </div>
+
+      <!-- Cat 4: Reliability & Professionalism -->
+      <div class="score-row">
+        <div class="cat-num" style="background:#C0392B;font-size:12px">4</div>
+        <div class="cat-info">
+          <div class="cat-name">Reliability & Professionalism <span style="color:#C0392B;font-size:11px;font-weight:700"> ★ NON-NEGOTIABLE</span> <span style="color:#888;font-weight:400;font-size:11px">— 20 pts</span></div>
+          <div class="cat-desc">For a young coach, this is the #1 predictor of long-term success — and the first thing that breaks a program. <strong>If a parent can't count on them to show up, nothing else matters.</strong> Covers time, preparation, appearance, phone use, and follow-through on commitments.</div>
+          <div class="rubric">
+            <span class="rubric-item">17–20: Always on time, always court-ready, uniform correct, phone away during sessions, zero excuses — parents and lead pros trust them completely</span>
+            <span class="rubric-item">13–16: Consistently reliable, very rare tardiness is immediately communicated, professional in appearance and conduct at all times</span>
+            <span class="rubric-item">8–12: Generally shows up but occasional late arrivals; needs reminders about court prep, appearance, or phone discipline</span>
+            <span class="rubric-item">0–7: Pattern of tardiness, no-shows, phone use on court, or unprofessional conduct — families cannot be asked to trust this level of reliability</span>
+          </div>
+          <div class="cat-max">Max: 20 pts &nbsp;·&nbsp; <span style="color:#C0392B">Minimum 8 required — below this is automatic disqualifier</span></div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="jp_c4" min="0" max="20" value="0" oninput="clamp(this,0,20);calcJrPro()" style="border-color:#C0392B">
+          <span class="score-max-label">out of 20</span>
+          <input type="range" class="score-slider" id="jp_c4_s" min="0" max="20" value="0" oninput="document.getElementById('jp_c4').value=this.value;calcJrPro()" style="accent-color:#C0392B">
+        </div>
+      </div>
+
+      <!-- Cat 5: Coachability & Growth Rate -->
+      <div class="score-row">
+        <div class="cat-num" style="background:#D4A017;font-size:12px">5</div>
+        <div class="cat-info">
+          <div class="cat-name">Coachability & Growth Rate <span style="color:#C0392B;font-size:11px;font-weight:700"> ★ NON-NEGOTIABLE</span> <span style="color:#888;font-weight:400;font-size:11px">— 20 pts</span></div>
+          <div class="cat-desc">The biggest long-term predictor. At 14–21, they should absorb coaching like a sponge — no ego to defend, no decade of bad habits to overcome. <strong>When a 16-year-old gets defensive about feedback, that is a serious red flag. When they lean in and ask why, you might be looking at a future Lead Pro.</strong></div>
+          <div class="rubric">
+            <span class="rubric-item">17–20: Hungers for feedback; implements changes immediately; asks "why" constantly; watches lead pros closely; session-over-session improvement is obvious</span>
+            <span class="rubric-item">13–16: Responds positively to all feedback; consistent growth; self-reflective; asks good questions in debriefs</span>
+            <span class="rubric-item">8–12: Accepts feedback when given directly; some defensiveness; needs repeated reinforcement; improving but slowly</span>
+            <span class="rubric-item">0–7: Defensive about mistakes; reverts to same behavior; resistant to structure; ego around methodology — this is a very costly trait at this age</span>
+          </div>
+          <div class="cat-max">Max: 20 pts &nbsp;·&nbsp; <span style="color:#C0392B">Minimum 8 required — below this is automatic disqualifier</span></div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="jp_c5" min="0" max="20" value="0" oninput="clamp(this,0,20);calcJrPro()" style="border-color:#D4A017">
+          <span class="score-max-label">out of 20</span>
+          <input type="range" class="score-slider" id="jp_c5_s" min="0" max="20" value="0" oninput="document.getElementById('jp_c5').value=this.value;calcJrPro()" style="accent-color:#D4A017">
+        </div>
+      </div>
+
+      <!-- Cat 6: Communication & Teamwork -->
+      <div class="score-row">
+        <div class="cat-num" style="background:#5B2C8D;font-size:12px">6</div>
+        <div class="cat-info">
+          <div class="cat-name">Communication & Teamwork <span style="color:#888;font-weight:400;font-size:11px">— 10 pts</span></div>
+          <div class="cat-desc">With the lead pro, parents, and fellow coaches. Great Jr Pros check in before sessions, ask questions when unsure, and never leave a parent without an answer. This is a learnable skill — grade on trajectory and effort as much as current ability.</div>
+          <div class="rubric">
+            <span class="rubric-item">9–10: Proactive updates to lead pro without being asked; handles parent questions appropriately; other coaches enjoy working with them</span>
+            <span class="rubric-item">7–8: Communicates well when asked; reliable team member; minimal friction with peers or parents</span>
+            <span class="rubric-item">4–6: Developing habits; needs prompting to update lead pro; improving with consistent coaching</span>
+            <span class="rubric-item">0–3: Communication creates problems; lead pro has to follow up repeatedly; creates friction with team or parents</span>
+          </div>
+          <div class="cat-max">Max: 10 pts</div>
+        </div>
+        <div></div>
+        <div class="score-input-wrap">
+          <input type="number" class="score-num-input" id="jp_c6" min="0" max="10" value="0" oninput="clamp(this,0,10);calcJrPro()" style="border-color:#5B2C8D">
+          <span class="score-max-label">out of 10</span>
+          <input type="range" class="score-slider" id="jp_c6_s" min="0" max="10" value="0" oninput="document.getElementById('jp_c6').value=this.value;calcJrPro()" style="accent-color:#5B2C8D">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Grade Reference -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Grade Thresholds — Jr Pro Scale <span style="font-size:11px;color:#888;font-weight:400;margin-left:6px">(Lower raw score = more impressive at each level — an 80 at JP3 is exceptional)</span></div></div>
+    <div class="card-body">
+      <table class="grade-table">
+        <thead><tr><th>Grade</th><th>Score</th><th>Verdict</th><th>Profile</th><th>Legacy YTE Action</th></tr></thead>
+        <tbody>
+          <tr><td><span class="grade-pill g-a">A</span></td><td><strong>75–100</strong></td><td>Outstanding Jr Pro</td><td>Exceptional for their age. Strong across all non-negotiables. Natural trajectory toward Staff Pro. This combination is rare at 14–21.</td><td>Advance quickly. Assign to more complex sessions. Accelerate path toward Staff Pro review.</td></tr>
+          <tr><td><span class="grade-pill g-b">B</span></td><td><strong>60–74</strong></td><td>Strong Jr Pro</td><td>Growing well and contributing real value. Clear strengths. Minor gaps are expected and fully addressable at this age.</td><td>Increase responsibility gradually. Monthly development check-ins with lead pro. High long-term upside.</td></tr>
+          <tr><td><span class="grade-pill g-c">C</span></td><td><strong>44–59</strong></td><td>Developing Jr Pro</td><td>Shows genuine promise with clear gaps. Needs structured mentorship, specific targets, and consistent feedback.</td><td>Keep at current level. Assign weekly lead pro mentor. Set 6-week development goals. Re-score.</td></tr>
+          <tr><td><span class="grade-pill g-d">D</span></td><td><strong>&lt;44</strong></td><td>Not Ready</td><td>Too many foundational gaps, or critical failure in Cat 3 (Connection), Cat 4 (Reliability), or Cat 5 (Coachability).</td><td>Do not place in Jr Pro role. Consider Jr Coach position if appropriate. 6-week intensive. Re-evaluate.</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px;padding:10px 14px;background:#fff8f0;border:1px solid #f0c080;border-radius:8px;font-size:12px;color:#7F3700;line-height:1.7">
+        <strong>⚠ Non-negotiables:</strong> A score below <strong>8/20</strong> in <strong>Category 3</strong> (Player Connection), <strong>Category 4</strong> (Reliability), or <strong>Category 5</strong> (Coachability) is an automatic disqualifier regardless of total score. For a young coach, these are character and instinct traits that cannot be developed at the pace the program requires.
+      </div>
+      <div style="margin-top:8px;padding:10px 14px;background:#f0f7ff;border-radius:8px;font-size:12px;color:#1F3864;line-height:1.8">
+        <strong>Pay Formula:</strong> &nbsp;
+        JP1 = $13.00 + (Score ÷ 100) × $4.00 → $13–$17/hr &nbsp;|&nbsp;
+        JP2 = $15.00 + (Score ÷ 100) × $5.00 → $15–$20/hr &nbsp;|&nbsp;
+        JP3 = $17.00 + (Score ÷ 100) × $6.00 → $17–$23/hr &nbsp;|&nbsp;
+        Round to nearest $0.25
+      </div>
+    </div>
+  </div>
+
+  <!-- Notes & Decision -->
+  <div class="card">
+    <div class="card-header"><div class="card-title">Evaluator Notes & Decision</div></div>
+    <div class="card-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+        <div class="form-group"><label class="form-label">Strengths Observed</label><textarea class="form-textarea" id="jp_strengths" placeholder="Key strengths from observation or interview…"></textarea></div>
+        <div class="form-group"><label class="form-label">Development Plan</label><textarea class="form-textarea" id="jp_devplan" placeholder="Specific goals, mentorship focus, 6-week milestones…"></textarea></div>
+      </div>
+      <div style="margin-bottom:14px;padding:10px 14px;background:#f5f5f5;border-radius:8px">
+        <div style="font-size:10px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px">Jr Pro Red Flags (check all observed)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="jp_rf1"> Gets defensive or makes excuses when corrected on court</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="jp_rf2"> Can't name a coach, teacher, or mentor who has shaped them</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="jp_rf3"> Phone use or visible distraction during coaching sessions</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="jp_rf4"> Discomfort or dismissiveness around players from different backgrounds</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" id="jp_rf5"> Parent had to follow up on their behalf (tardiness, communication, no-show)</label>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px">
+        <div class="form-group"><label class="form-label">Decision</label>
+          <select class="form-select" id="jp_decision">
+            <option>✅ Hire — Recommended</option>
+            <option>✅ Hire — With Mentorship Plan</option>
+            <option>⏳ Hold — Observe 2 More Sessions</option>
+            <option>⬆ Advance to Next Level</option>
+            <option>❌ Do Not Hire / Not Ready</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label">Lead Pro Assigned</label><input class="form-input" id="jp_mentor" placeholder="Lead pro name"></div>
+        <div class="form-group"><label class="form-label">Follow-up Date</label><input class="form-input" id="jp_followup" type="date"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end panel-jrpro -->
+
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- HISTORY PANEL -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="panel-history">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Saved Evaluation Records</div>
+      <button class="btn btn-red btn-sm no-print" onclick="clearHistory()" style="font-size:11px;padding:4px 10px">🗑 Clear All</button>
+    </div>
+    <div class="card-body" id="history-list">
+      <div style="text-align:center;color:#aaa;padding:30px;font-size:13px">No saved records yet. Complete a scorecard and click "💾 Save Record" to save it here.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- POLICY PANEL -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="tab-panel" id="panel-policy">
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">LEGACY Coaches Code of Conduct</div>
+      <span style="font-size:11px;color:#888">Reference this during evaluations — conduct issues directly affect Professionalism & Mission Alignment scores</span>
+    </div>
+    <div class="card-body">
+
+      <!-- Section 1 -->
+      <div style="margin-bottom:24px">
+        <div style="font-size:12px;font-weight:700;color:#1F3864;text-transform:uppercase;letter-spacing:.8px;border-bottom:2px solid #2E75B6;padding-bottom:6px;margin-bottom:12px">Competition &amp; Conflicts of Interest</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#2E75B6;font-weight:700;flex-shrink:0">1.</span><span>Coaches may not give private lessons to a player registered for (or eligible for) a clinic during that same time period without approval from the clinic lead and DOT.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#2E75B6;font-weight:700;flex-shrink:0">2.</span><span>Coaches are not permitted to conduct private lessons before or after clinics if they're unable to work their scheduled clinics the same day.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#2E75B6;font-weight:700;flex-shrink:0">3.</span><span>Coaches are not permitted to coach at other clubs or outdoor courts without DOT approval.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#2E75B6;font-weight:700;flex-shrink:0">4.</span><span>A coach's lesson at LEGACY belongs to LEGACY. Never teach a LEGACY student outside of a LEGACY facility without DOT approval.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#2E75B6;font-weight:700;flex-shrink:0">5.</span><span>Coaches cannot give free or discounted lessons without DOT approval.</span></div>
+        </div>
+      </div>
+
+      <!-- Section 2 -->
+      <div style="margin-bottom:24px">
+        <div style="font-size:12px;font-weight:700;color:#1F3864;text-transform:uppercase;letter-spacing:.8px;border-bottom:2px solid #375623;padding-bottom:6px;margin-bottom:12px">Clinic &amp; Lesson Expectations</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#375623;font-weight:700;flex-shrink:0">1.</span><span>All coaches must arrive a minimum of <strong>5 minutes prior</strong> to any clinic or private lesson.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#375623;font-weight:700;flex-shrink:0">2.</span><span><strong>Never sit during a lesson.</strong> If students are playing, stand and observe actively. Sitting projects disinterest or laziness.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#375623;font-weight:700;flex-shrink:0">3.</span><span><strong>Never leave your court unsupervised.</strong></span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#375623;font-weight:700;flex-shrink:0">4.</span><span>Never spend time talking to a parent during a clinic unless absolutely necessary.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#375623;font-weight:700;flex-shrink:0">5.</span><span>Never allow friends of students on the court — unnecessary liability and distraction. Explain this is LEGACY policy.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#375623;font-weight:700;flex-shrink:0">6.</span><span>Do not allow students to wear jogging shoes or shoes that leave marks on any surface.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#375623;font-weight:700;flex-shrink:0">7.</span><span>Never use inappropriate or profane language at a LEGACY facility.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#375623;font-weight:700;flex-shrink:0">8.</span><span>Never smoke, drink, or ingest illegal or controlled substances at a LEGACY facility (unless at an org-sponsored event).</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#375623;font-weight:700;flex-shrink:0">9.</span><span>Never show favoritism toward your own students in clinics or tournaments. Reality and perception both matter.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#375623;font-weight:700;flex-shrink:0">10.</span><span>Appropriate tennis attire at all times. LEGACY apparel encouraged. No hoodies up, no cut-off shirts, no non-tennis shoes. <strong>No shirt = strictly prohibited.</strong></span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#375623;font-weight:700;flex-shrink:0">11.</span><span><strong>Cell phones never used for personal reasons during clinics.</strong></span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#375623;font-weight:700;flex-shrink:0">12.</span><span>Any drinks other than water are not allowed on indoor courts or in ball carts.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#375623;font-weight:700;flex-shrink:0">13.</span><span>Coaches must be engaged and active for the <strong>entire clinic</strong> — including live ball match play. No socializing with other coaches during clinic time.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#375623;font-weight:700;flex-shrink:0">14.</span><span>End clinics or private lessons <strong>5 minutes before</strong> the scheduled end time to ensure all balls are picked up.</span></div>
+        </div>
+      </div>
+
+      <!-- Section 3 -->
+      <div style="margin-bottom:24px">
+        <div style="font-size:12px;font-weight:700;color:#1F3864;text-transform:uppercase;letter-spacing:.8px;border-bottom:2px solid #D4A017;padding-bottom:6px;margin-bottom:12px">Time Off &amp; Getting Coverage</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#D4A017;font-weight:700;flex-shrink:0">1.</span><span>Coaches unable to work a scheduled shift are <strong>responsible for finding their own replacement.</strong> Must be documented via the time off request form.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#D4A017;font-weight:700;flex-shrink:0">2.</span><span>Time off requests need DOT approval. Missing clinics without an approved form = subject to writeup or suspension.</span></div>
+        </div>
+      </div>
+
+      <!-- Section 4 -->
+      <div style="margin-bottom:24px">
+        <div style="font-size:12px;font-weight:700;color:#1F3864;text-transform:uppercase;letter-spacing:.8px;border-bottom:2px solid #888;padding-bottom:6px;margin-bottom:12px">Picking Up Balls</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#888;font-weight:700;flex-shrink:0">1.</span><span>Coaches are responsible for ensuring all balls are picked up — including behind curtains and in the breezeway.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#888;font-weight:700;flex-shrink:0">2.</span><span>Ball pickup is not a time for coaches to socialize and ignore players.</span></div>
+        </div>
+      </div>
+
+      <!-- Section 5 -->
+      <div style="margin-bottom:24px">
+        <div style="font-size:12px;font-weight:700;color:#1F3864;text-transform:uppercase;letter-spacing:.8px;border-bottom:2px solid #5B2C8D;padding-bottom:6px;margin-bottom:12px">Personal Expectations</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#5B2C8D;font-weight:700;flex-shrink:0">1.</span><span>Treat all coaches, players, and parents with utmost respect regardless of level.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#5B2C8D;font-weight:700;flex-shrink:0">2.</span><span><strong>Do not express negative feelings about LEGACY to players or parents.</strong> Grievances go to your supervisor. Negative statements about colleagues may be grounds for dismissal.</span></div>
+          <div style="display:flex;gap:10px;font-size:12px;line-height:1.5"><span style="color:#5B2C8D;font-weight:700;flex-shrink:0">3.</span><span>Coaches should feel responsible for how well every clinic is running and the overall quality of the product.</span></div>
+        </div>
+      </div>
+
+      <!-- Disciplinary Action -->
+      <div style="background:#fff8f0;border:1.5px solid #f0c080;border-radius:10px;padding:16px 18px">
+        <div style="font-size:12px;font-weight:700;color:#7F3700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">⚠ Disciplinary Action Ladder</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+          <div style="background:#fff;border-radius:8px;padding:10px 12px;border-top:3px solid #D4A017"><div style="font-size:11px;font-weight:700;color:#7F6000">Step 1</div><div style="font-size:12px;font-weight:700;margin:3px 0">Verbal Warning</div><div style="font-size:11px;color:#555">Documented counseling and discussion of the infraction.</div></div>
+          <div style="background:#fff;border-radius:8px;padding:10px 12px;border-top:3px solid #E67E22"><div style="font-size:11px;font-weight:700;color:#7F3700">Step 2</div><div style="font-size:12px;font-weight:700;margin:3px 0">Written Warning</div><div style="font-size:11px;color:#555">Written notice with explanation and recommendations for change.</div></div>
+          <div style="background:#fff;border-radius:8px;padding:10px 12px;border-top:3px solid #C0392B"><div style="font-size:11px;font-weight:700;color:#7F0000">Step 3</div><div style="font-size:12px;font-weight:700;margin:3px 0">Suspension</div><div style="font-size:11px;color:#555">Suspended from clinics and private lessons based on severity.</div></div>
+          <div style="background:#fff;border-radius:8px;padding:10px 12px;border-top:3px solid #1a1a1a"><div style="font-size:11px;font-weight:700;color:#1a1a1a">Step 4</div><div style="font-size:12px;font-weight:700;margin:3px 0">Termination</div><div style="font-size:11px;color:#555">At-will employment. LEGACY may skip steps based on severity.</div></div>
+        </div>
+        <div style="margin-top:10px;font-size:11px;color:#7F3700;line-height:1.6">Employment at LEGACY is <strong>at-will</strong>. LEGACY reserves the right to administer appropriate discipline for all forms of inappropriate behavior and may discharge immediately depending on severity.</div>
+      </div>
+
+    </div>
+  </div>
+</div><!-- end panel-policy -->
+
+</div><!-- end container -->
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// MODE SWITCHER
+// ══════════════════════════════════════════════════════════════
+function switchMode(mode) {
+  ['jr','jrpro','staff','history','policy'].forEach(m => {
+    document.getElementById('panel-'+m).classList.toggle('active', m===mode);
+    document.getElementById('tab-'+m).classList.toggle('active', m===mode);
+  });
+  if (mode === 'history') renderHistory();
+}
+
+// ══════════════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════════════
+function clamp(el, mn, mx) {
+  let v = parseFloat(el.value);
+  if (isNaN(v)) v = 0;
+  if (v < mn) v = mn;
+  if (v > mx) v = mx;
+  el.value = v;
+  // sync slider
+  const sid = el.id + '_s';
+  const sl = document.getElementById(sid);
+  if (sl) sl.value = v;
+}
+
+function getVal(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+function roundQuarter(n) { return Math.round(n * 4) / 4; }
+
+// ══════════════════════════════════════════════════════════════
+// JR COACH CALC
+// ══════════════════════════════════════════════════════════════
+const JR_GRADES = [
+  {min:85, grade:'A', cls:'grade-A', title:'Exceptional Jr Coach', desc:'Model reliability, great teaching, kids love them. Ready to advance.', action:'Advance to next level. Pay top of current band. Candidate for Lead Jr Coach role.'},
+  {min:70, grade:'B', cls:'grade-B', title:'Strong Jr Coach',      desc:'Reliable, engaged, and improving consistently.',                    action:'Maintain current level. Pay mid-to-upper band. Assign 1–2 development targets per session.'},
+  {min:50, grade:'C', cls:'grade-C', title:'Developing Jr Coach',  desc:'Shows promise but has clear gaps. Needs structured mentorship.',    action:'Keep at current level. Pay lower band. Assign lead pro as weekly check-in mentor. 2 goals per session.'},
+  {min:0,  grade:'D', cls:'grade-D', title:'Needs Foundations',    desc:'May be wrong fit for current level or needs foundational support.', action:'Evaluate fit. Consider moving back one level. Intensive weekly mentorship. Re-score next 4 weeks.'},
+];
+
+function calcJr() {
+  const total = getVal('jr_c1') + getVal('jr_c2') + getVal('jr_c3') + getVal('jr_c4') + getVal('jr_c5') + getVal('jr_c6');
+  document.getElementById('jr_total').textContent = total;
+
+  const g = JR_GRADES.find(x => total >= x.min);
+  const badge = document.getElementById('jr_grade_badge');
+  badge.textContent = g.grade;
+  badge.className = 'grade-badge ' + g.cls;
+
+  document.getElementById('jr_result_title').textContent = g.title;
+  document.getElementById('jr_result_desc').textContent  = g.desc;
+  document.getElementById('jr_result_action').textContent = '→ ' + g.action;
+
+  // Pay
+  const lvl = document.getElementById('jr_level').value;
+  let pay;
+  if (lvl === 'JC1')      pay = roundQuarter(10 + (total/100)*3);
+  else if (lvl === 'JC2') pay = roundQuarter(13 + (total/100)*2);
+  else                    pay = roundQuarter(15 + (total/100)*5);
+
+  document.getElementById('jr_pay_big').textContent = '$' + pay.toFixed(2);
+  document.getElementById('jr_pay_formula').textContent = lvl + ' formula / per hour';
+
+  // Progress bar color
+  const pct = total;
+  const barColor = total >= 85 ? '#375623' : total >= 70 ? '#2E75B6' : total >= 50 ? '#D4A017' : '#C0392B';
+  document.getElementById('jr_result_bar').style.background = `linear-gradient(135deg, #1F3864, ${barColor})`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// STAFF PRO CALC — A-F Framework (100 pts)
+// ══════════════════════════════════════════════════════════════
+const SP_GRADES = [
+  {min:85, grade:'A', cls:'grade-A', title:'Hire Immediately',   desc:'Exceptional across all six categories. Strong on the non-negotiables. Natural fit for Legacy culture.',       action:'Offer at top of pay band. Assign lead role. Mentor incoming candidates immediately.'},
+  {min:70, grade:'B', cls:'grade-B', title:'Strong Hire',        desc:'Solid in most areas. Clear strengths. Minor gaps a good development plan addresses.',                         action:'Offer with specific development targets. Quarterly check-ins. High upside.'},
+  {min:55, grade:'C', cls:'grade-C', title:'Conditional Hire',   desc:'Passes baseline. One or two categories need significant work. Close mentorship required.',                    action:'Hire at entry rate. Assign senior mentor. 60-day structured onboarding. Re-score at session end.'},
+  {min:0,  grade:'D', cls:'grade-D', title:'Do Not Hire',        desc:'Too many gaps or a critical failure in B (Youth Coaching), C (Coachability), or E (Mission Alignment).',     action:'Do not hire for Staff Pro. Consider Jr Coach pipeline if age-appropriate. Re-apply next session.'},
+];
+
+// Non-negotiable category minimums (indices 1=B, 2=C, 4=E in cats array — all out of 10)
+const SP_NON_NEG = [{idx:1, name:'B – Youth Coaching', min:5}, {idx:2, name:'C – Coachability', min:5}, {idx:4, name:'E – Mission Alignment', min:5}];
+
+// Sub-level stage thresholds: [needs_support_ceiling, on_track_ceiling, advance_threshold]
+// Scores: < needsMax = Needs Support | needsMax-onMax = On Track | > onMax = Ready to Advance
+const SP_STAGES = {
+  L1A: { label:'Level 1A — Starting',               needsMax:49,  onMax:74,  advanceLabel:'Ready to advance to Level 1B',  nextLevel:'Level 1B', groupLead:false },
+  L1B: { label:'Level 1B — Doing',                  needsMax:59,  onMax:79,  advanceLabel:'Ready to advance to Level 1C',  nextLevel:'Level 1C', groupLead:false },
+  L1C: { label:'Level 1C — Almost Mastering',       needsMax:69,  onMax:84,  advanceLabel:'Ready to advance to Level 2',   nextLevel:'Level 2A', groupLead:false },
+  L2A: { label:'Level 2A — Starting',               needsMax:59,  onMax:74,  advanceLabel:'Ready to advance to Level 2B',  nextLevel:'Level 2B', groupLead:false },
+  L2B: { label:'Level 2B — Doing',                  needsMax:64,  onMax:79,  advanceLabel:'Ready to advance to Level 2C',  nextLevel:'Level 2C', groupLead:false },
+  L2C: { label:'Level 2C — Almost Mastering',       needsMax:71,  onMax:84,  advanceLabel:'Ready to advance to Level 3',   nextLevel:'Level 3A', groupLead:false },
+  L3A: { label:'Level 3A — Starting',               needsMax:64,  onMax:79,  advanceLabel:'Ready to advance to Level 3B',  nextLevel:'Level 3B', groupLead:true  },
+  L3B: { label:'Level 3B — Doing',                  needsMax:69,  onMax:84,  advanceLabel:'Ready to advance to Level 3C',  nextLevel:'Level 3C', groupLead:true  },
+  L3C: { label:'Level 3C — Almost Mastering',       needsMax:74,  onMax:87,  advanceLabel:'Ready to advance to Level 4',   nextLevel:'Level 4A', groupLead:true  },
+  L4A: { label:'Level 4A — Starting',               needsMax:69,  onMax:84,  advanceLabel:'Ready to advance to Level 4B',  nextLevel:'Level 4B', groupLead:true  },
+  L4B: { label:'Level 4B — Doing',                  needsMax:74,  onMax:87,  advanceLabel:'Ready to advance to Level 4C',  nextLevel:'Level 4C', groupLead:true  },
+  L4C: { label:'Level 4C — Almost Mastering',       needsMax:79,  onMax:92,  advanceLabel:'Master Coach eligible (Level 5)', nextLevel:'Level 5 / Master', groupLead:true },
+};
+
+function calcSp() {
+  const cats = [getVal('sp_c1'), getVal('sp_c2'), getVal('sp_c3'), getVal('sp_c4'), getVal('sp_c5'), getVal('sp_c6'), getVal('sp_c7'), getVal('sp_c8'), getVal('sp_c9')];
+  const total = cats.reduce((a,b) => a+b, 0);
+  document.getElementById('sp_total').textContent = total;
+
+  // Non-negotiable check
+  const failedNN = SP_NON_NEG.filter(nn => cats[nn.idx] < nn.min);
+
+  let g = SP_GRADES.find(x => total >= x.min);
+  // Auto-disqualify if non-negotiable failed
+  if (failedNN.length > 0) g = SP_GRADES[3]; // force D
+
+  const badge = document.getElementById('sp_grade_badge');
+  badge.textContent = g.grade;
+  badge.className = 'grade-badge ' + g.cls;
+
+  document.getElementById('sp_result_title').textContent = g.title;
+  document.getElementById('sp_result_desc').textContent  = failedNN.length > 0
+    ? '⚠ AUTO-DISQUALIFIED: Non-negotiable minimum not met in: ' + failedNN.map(x=>x.name).join(', ')
+    : g.desc;
+  document.getElementById('sp_result_action').textContent = '→ ' + g.action;
+  // verdict set below after group lead check
+
+  // Sub-level & stage status
+  const lvl = document.getElementById('sp_level').value;
+  const stage = SP_STAGES[lvl] || SP_STAGES['L1A'];
+  const isL1 = lvl.startsWith('L1');
+  const isTarget = !isL1;
+
+  let stageStatus, stageColor, stageRange;
+  if (total <= stage.needsMax) {
+    stageStatus = '⚠ Needs Support';
+    stageColor  = '#C0392B';
+    stageRange  = `Score ${stage.needsMax+1}+ to reach On Track`;
+  } else if (total <= stage.onMax) {
+    stageStatus = '✓ On Track';
+    stageColor  = '#375623';
+    stageRange  = `Score ${stage.onMax+1}+ to be ready to advance`;
+  } else {
+    stageStatus = '🎯 ' + stage.advanceLabel;
+    stageColor  = '#D4A017';
+    stageRange  = `→ ${stage.nextLevel}`;
+  }
+
+  document.getElementById('sp_stage_status').textContent = stageStatus;
+  document.getElementById('sp_stage_status').style.color = '#fff';
+  document.getElementById('sp_stage_range').textContent  = stageRange;
+  document.getElementById('sp_stage_box').style.borderColor = stageColor;
+  document.getElementById('sp_stage_box').style.background  = stageColor + '33';
+
+  // Hours tracking
+  const clinicHrs = parseFloat(document.getElementById('sp_clinic_hrs').value) || 0;
+  const privHrs   = parseFloat(document.getElementById('sp_priv_hrs').value)   || 0;
+  const totalHrs  = Math.round((clinicHrs + privHrs) * 10) / 10;
+
+  document.getElementById('sp_total_hrs_display').textContent = totalHrs > 0 ? totalHrs + 'h' : '—';
+
+  const hrsBadge = document.getElementById('sp_hrs_badge');
+  if (!isTarget || (clinicHrs === 0 && privHrs === 0)) {
+    hrsBadge.textContent = isL1 ? 'L1: 10–14 hrs target' : 'Enter hours';
+    hrsBadge.style.background = '#f0f0f0'; hrsBadge.style.color = '#888';
+  } else if (clinicHrs >= 15 && privHrs >= 15) {
+    hrsBadge.textContent = '✓ ON TARGET';
+    hrsBadge.style.background = '#E2EFDA'; hrsBadge.style.color = '#375623';
+  } else if (clinicHrs < 15 && privHrs >= 15) {
+    hrsBadge.textContent = '⚠ CLINIC LOW';
+    hrsBadge.style.background = '#FFF2CC'; hrsBadge.style.color = '#7F6000';
+  } else if (clinicHrs >= 15 && privHrs < 15) {
+    hrsBadge.textContent = '⚠ PRIVATE LOW';
+    hrsBadge.style.background = '#f0e8ff'; hrsBadge.style.color = '#5B2C8D';
+  } else {
+    hrsBadge.textContent = '✗ BELOW TARGET';
+    hrsBadge.style.background = '#FCE4D6'; hrsBadge.style.color = '#7F3700';
+  }
+
+  // Category I: group lead required at L3/L4
+  const catI = cats[8];
+  const needsGroupLead = stage.groupLead;
+  const groupLeadOk = !needsGroupLead || catI >= 13;
+
+  // Per-category mini progress bars
+  const maxes  = [10, 10, 10, 10, 10, 10, 10, 10, 20];
+  const names  = ['A – Technical', 'B – Youth Coaching', 'C – Coachability', 'D – Communication', 'E – Mission', 'F – Professionalism', 'G – Development', 'H – Performance', 'I – Group Leadership'];
+  const colors = ['#1F3864','#375623','#C0392B','#D4A017','#5B2C8D','#888888','#2E75B6','#7D3C98','#D4A017'];
+  document.getElementById('sp_progress_bars').innerHTML = cats.map((v,i) => {
+    const isNN = SP_NON_NEG.find(x => x.idx === i);
+    const flagNN = isNN && v < isNN.min ? ' ⚠' : '';
+    const flagI  = i === 8 && needsGroupLead && v < 13 ? ' ⚠' : '';
+    return `<div class="progress-wrap">
+      <div class="progress-label"><span>${names[i]}${flagNN}${flagI}</span><span style="color:${colors[i]};font-weight:700">${v} / ${maxes[i]}</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${Math.round(v/maxes[i]*100)}%;background:${colors[i]}"></div></div>
+    </div>`;
+  }).join('');
+
+  // Verdict line (below stage box)
+  const verdictEl = document.getElementById('sp_verdict');
+  if (needsGroupLead && !groupLeadOk && g.grade !== 'D') {
+    verdictEl.textContent = g.title + ' · ⚠ Group Lead requires I ≥ 13';
+  } else {
+    verdictEl.textContent = g.title + (needsGroupLead && groupLeadOk ? ' · ✓ Group Lead eligible' : '');
+  }
+
+  // Color bar — driven by stage status not just raw score
+  const barColor = total > stage.onMax ? '#D4A017' : total > stage.needsMax ? '#375623' : '#C0392B';
+  document.getElementById('sp_result_bar').style.background = `linear-gradient(135deg, #1F3864, ${barColor})`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// JR PRO CALC — Ages 14–21, 6 Categories, 100 pts
+// ══════════════════════════════════════════════════════════════
+const JP_GRADES = [
+  {min:75, grade:'A', cls:'grade-A', title:'Outstanding Jr Pro',  desc:'Exceptional for their age. Strong on all non-negotiables. Natural trajectory toward Staff Pro. This combination is rare at 14–21.',  action:'Advance quickly. Assign to more complex sessions. Accelerate path toward Staff Pro review.'},
+  {min:60, grade:'B', cls:'grade-B', title:'Strong Jr Pro',       desc:'Growing well and contributing real value. Clear strengths. Minor gaps are expected and fully addressable at this age.',               action:'Increase responsibility gradually. Monthly development check-ins with lead pro. High long-term upside.'},
+  {min:44, grade:'C', cls:'grade-C', title:'Developing Jr Pro',   desc:'Shows genuine promise with clear gaps. Needs structured mentorship, specific targets, and consistent feedback.',                      action:'Keep at current level. Assign weekly lead pro mentor. Set 6-week development goals. Re-score.'},
+  {min:0,  grade:'D', cls:'grade-D', title:'Not Ready',           desc:'Too many foundational gaps, or critical failure in Cat 3 (Connection), Cat 4 (Reliability), or Cat 5 (Coachability).',              action:'Do not place in Jr Pro role. Consider Jr Coach position. 6-week intensive mentorship. Re-evaluate.'},
+];
+
+// Non-negotiables: cats array indices 2=Cat3, 3=Cat4, 4=Cat5 (all out of 20)
+const JP_NON_NEG = [
+  {idx:2, name:'Cat 3 – Player Connection', min:8},
+  {idx:3, name:'Cat 4 – Reliability',       min:8},
+  {idx:4, name:'Cat 5 – Coachability',      min:8},
+];
+
+// Sub-level stage thresholds — lower ceilings because lower raw scores are genuinely impressive at this age
+const JP_STAGES = {
+  JP1A: { label:'JP1A — Starting',                needsMax:35, onMax:55, advanceLabel:'Ready to advance to JP1B', nextLevel:'JP1B' },
+  JP1B: { label:'JP1B — Doing',                   needsMax:42, onMax:62, advanceLabel:'Ready to advance to JP1C', nextLevel:'JP1C' },
+  JP1C: { label:'JP1C — Almost Mastering',        needsMax:50, onMax:68, advanceLabel:'Ready to advance to JP2',  nextLevel:'JP2A' },
+  JP2A: { label:'JP2A — Starting Level 2',        needsMax:46, onMax:63, advanceLabel:'Ready to advance to JP2B', nextLevel:'JP2B' },
+  JP2B: { label:'JP2B — Doing',                   needsMax:52, onMax:69, advanceLabel:'Ready to advance to JP2C', nextLevel:'JP2C' },
+  JP2C: { label:'JP2C — Almost Mastering',        needsMax:58, onMax:73, advanceLabel:'Ready to advance to JP3',  nextLevel:'JP3A' },
+  JP3A: { label:'JP3A — Starting Level 3',        needsMax:54, onMax:70, advanceLabel:'Ready to advance to JP3B', nextLevel:'JP3B' },
+  JP3B: { label:'JP3B — Doing',                   needsMax:60, onMax:75, advanceLabel:'Ready to advance to JP3C', nextLevel:'JP3C' },
+  JP3C: { label:'JP3C — Almost Mastering',        needsMax:65, onMax:80, advanceLabel:'Staff Pro eligible — Schedule Staff Pro evaluation', nextLevel:'Staff Pro L1A' },
+};
+
+function calcJrPro() {
+  const cats = [getVal('jp_c1'), getVal('jp_c2'), getVal('jp_c3'), getVal('jp_c4'), getVal('jp_c5'), getVal('jp_c6')];
+  const total = cats.reduce((a,b) => a+b, 0);
+  document.getElementById('jp_total').textContent = total;
+
+  // Non-negotiable check
+  const failedNN = JP_NON_NEG.filter(nn => cats[nn.idx] < nn.min);
+
+  let g = JP_GRADES.find(x => total >= x.min);
+  if (failedNN.length > 0) g = JP_GRADES[3]; // force D
+
+  const badge = document.getElementById('jp_grade_badge');
+  badge.textContent = g.grade;
+  badge.className = 'grade-badge ' + g.cls;
+
+  document.getElementById('jp_result_title').textContent = g.title;
+  document.getElementById('jp_result_desc').textContent  = failedNN.length > 0
+    ? '⚠ AUTO-DISQUALIFIED: Non-negotiable minimum not met in: ' + failedNN.map(x=>x.name).join(', ')
+    : g.desc;
+  document.getElementById('jp_result_action').textContent = '→ ' + g.action;
+
+  // Pay formula
+  const lvl = document.getElementById('jp_level').value;
+  const lvlNum = parseInt(lvl[2]); // JP1A → 1, JP2B → 2, JP3C → 3
+  let pay;
+  if (lvlNum === 1)      pay = roundQuarter(13 + (total/100)*4);
+  else if (lvlNum === 2) pay = roundQuarter(15 + (total/100)*5);
+  else                   pay = roundQuarter(17 + (total/100)*6);
+  document.getElementById('jp_pay_big').textContent    = '$' + pay.toFixed(2);
+  document.getElementById('jp_pay_formula').textContent = 'JP' + lvlNum + ' formula / per hour';
+
+  // Sub-level stage status
+  const stage = JP_STAGES[lvl] || JP_STAGES['JP1A'];
+  let stageStatus, stageColor, stageRange;
+  if (total <= stage.needsMax) {
+    stageStatus = '⚠ Needs Support';
+    stageColor  = '#C0392B';
+    stageRange  = `Score ${stage.needsMax+1}+ to reach On Track`;
+  } else if (total <= stage.onMax) {
+    stageStatus = '✓ On Track';
+    stageColor  = '#375623';
+    stageRange  = `Score ${stage.onMax+1}+ to be ready to advance`;
+  } else {
+    stageStatus = '🎯 ' + stage.advanceLabel;
+    stageColor  = '#D4A017';
+    stageRange  = `→ ${stage.nextLevel}`;
+  }
+
+  document.getElementById('jp_stage_status').textContent = stageStatus;
+  document.getElementById('jp_stage_status').style.color = '#fff';
+  document.getElementById('jp_stage_range').textContent  = stageRange;
+  document.getElementById('jp_stage_box').style.borderColor = stageColor;
+  document.getElementById('jp_stage_box').style.background  = stageColor + '33';
+  document.getElementById('jp_verdict').textContent = g.title;
+
+  // Per-category mini progress bars
+  const maxes  = [15, 15, 20, 20, 20, 10];
+  const names  = ['1 – Tennis Skills', '2 – Energy & Presence', '3 – Player Connection ★', '4 – Reliability ★', '5 – Coachability ★', '6 – Communication'];
+  const colors = ['#1F3864','#2E75B6','#375623','#C0392B','#D4A017','#5B2C8D'];
+  document.getElementById('jp_progress_bars').innerHTML = cats.map((v,i) => {
+    const isNN = JP_NON_NEG.find(x => x.idx === i);
+    const flagNN = isNN && v < isNN.min ? ' ⚠' : '';
+    return `<div class="progress-wrap">
+      <div class="progress-label"><span style="font-size:10px">${names[i]}${flagNN}</span><span style="color:${colors[i]};font-weight:700">${v} / ${maxes[i]}</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${Math.round(v/maxes[i]*100)}%;background:${colors[i]}"></div></div>
+    </div>`;
+  }).join('');
+
+  // Bar color driven by stage status
+  const barColor = total > stage.onMax ? '#D4A017' : total > stage.needsMax ? '#375623' : '#C0392B';
+  document.getElementById('jp_result_bar').style.background = `linear-gradient(135deg, #1F3864, ${barColor})`;
+}
+
+// ══════════════════════════════════════════════════════════════
+// SAVE / HISTORY
+// ══════════════════════════════════════════════════════════════
+function saveToHistory() {
+  const activePanel = document.querySelector('.tab-panel.active').id;
+  const mode = activePanel.replace('panel-', '');
+  let record = { mode, ts: new Date().toISOString() };
+
+  if (mode === 'jr') {
+    const total = getVal('jr_c1') + getVal('jr_c2') + getVal('jr_c3') + getVal('jr_c4') + getVal('jr_c5') + getVal('jr_c6');
+    const g = JR_GRADES.find(x => total >= x.min);
+    const lvl = document.getElementById('jr_level').value;
+    let pay = lvl === 'JC1' ? roundQuarter(10+(total/100)*3) : lvl === 'JC2' ? roundQuarter(13+(total/100)*2) : roundQuarter(15+(total/100)*5);
+    record = {...record, name: document.getElementById('jr_name').value || 'Unnamed', level: lvl, total, grade: g.grade, pay: pay.toFixed(2),
+      evaluator: document.getElementById('jr_eval').value, date: document.getElementById('jr_date').value,
+      decision: document.getElementById('jr_decision').value,
+      scores: {c1:getVal('jr_c1'),c2:getVal('jr_c2'),c3:getVal('jr_c3'),c4:getVal('jr_c4'),c5:getVal('jr_c5'),c6:getVal('jr_c6')}
+    };
+  } else if (mode === 'jrpro') {
+    const cats = [getVal('jp_c1'),getVal('jp_c2'),getVal('jp_c3'),getVal('jp_c4'),getVal('jp_c5'),getVal('jp_c6')];
+    const total = cats.reduce((a,b)=>a+b,0);
+    const failedNN = JP_NON_NEG.filter(nn => cats[nn.idx] < nn.min);
+    let g = JP_GRADES.find(x => total >= x.min);
+    if (failedNN.length > 0) g = JP_GRADES[3];
+    const lvl = document.getElementById('jp_level').value;
+    const lvlNum = parseInt(lvl[2]);
+    const pay = lvlNum===1 ? roundQuarter(13+(total/100)*4) : lvlNum===2 ? roundQuarter(15+(total/100)*5) : roundQuarter(17+(total/100)*6);
+    record = {...record, name: document.getElementById('jp_name').value || 'Unnamed', level: lvl, total, grade: g.grade, pay: pay.toFixed(2),
+      evaluator: document.getElementById('jp_eval').value, date: document.getElementById('jp_date').value,
+      decision: document.getElementById('jp_decision').value,
+      scores: {c1:cats[0],c2:cats[1],c3:cats[2],c4:cats[3],c5:cats[4],c6:cats[5]}
+    };
+  } else if (mode === 'staff') {
+    const cats = [getVal('sp_c1'),getVal('sp_c2'),getVal('sp_c3'),getVal('sp_c4'),getVal('sp_c5'),getVal('sp_c6'),getVal('sp_c7'),getVal('sp_c8'),getVal('sp_c9')];
+    const total = cats.reduce((a,b)=>a+b,0);
+    const g = SP_GRADES.find(x => total >= x.min);
+    record = {...record, name: document.getElementById('sp_name').value || 'Unnamed', level: document.getElementById('sp_level').value, total, grade: g.grade,
+      evaluator: document.getElementById('sp_eval').value, date: document.getElementById('sp_date').value,
+      decision: document.getElementById('sp_decision').value,
+      clinicHrs: parseFloat(document.getElementById('sp_clinic_hrs').value)||0,
+      privHrs:   parseFloat(document.getElementById('sp_priv_hrs').value)||0,
+      scores: {c1:cats[0],c2:cats[1],c3:cats[2],c4:cats[3],c5:cats[4],c6:cats[5]}
+    };
+  }
+
+  const history = JSON.parse(sessionStorage.getItem('scorecard_history') || '[]');
+  history.unshift(record);
+  sessionStorage.setItem('scorecard_history', JSON.stringify(history));
+  switchMode('history');
+}
+
+function renderHistory() {
+  const history = JSON.parse(sessionStorage.getItem('scorecard_history') || '[]');
+  const el = document.getElementById('history-list');
+  if (!history.length) {
+    el.innerHTML = '<div style="text-align:center;color:#aaa;padding:30px;font-size:13px">No saved records yet.</div>';
+    return;
+  }
+  el.innerHTML = history.map((r,i) => {
+    const gCls = r.grade==='A'?'g-a':r.grade==='B'?'g-b':r.grade==='C'?'g-c':'g-d';
+    const maxPts = 100;
+    const dateStr = r.date ? new Date(r.date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : '—';
+    return `<div class="history-item">
+      <div>
+        <div class="history-name">${r.name} <span class="grade-pill ${gCls}" style="margin-left:6px">${r.grade}</span> <span style="font-size:11px;color:#888;margin-left:4px">${r.level}</span></div>
+        <div class="history-meta">${r.total} / 100 pts · ${(r.mode==='jr'||r.mode==='jrpro')?'$'+r.pay+'/hr · ':''}${r.mode==='staff'&&r.clinicHrs?'Clinic '+r.clinicHrs+'h · Private '+r.privHrs+'h · ':''}${r.decision}</div>
+        <div class="history-meta">Evaluator: ${r.evaluator||'—'} · ${dateStr}</div>
+      </div>
+      <button class="btn btn-red no-print" style="font-size:11px;padding:4px 9px" onclick="deleteRecord(${i})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function deleteRecord(i) {
+  const history = JSON.parse(sessionStorage.getItem('scorecard_history') || '[]');
+  history.splice(i, 1);
+  sessionStorage.setItem('scorecard_history', JSON.stringify(history));
+  renderHistory();
+}
+
+function clearHistory() {
+  if (confirm('Clear all saved records?')) {
+    sessionStorage.removeItem('scorecard_history');
+    renderHistory();
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// CLEAR FORM
+// ══════════════════════════════════════════════════════════════
+function clearForm() {
+  const activePanel = document.querySelector('.tab-panel.active').id;
+  const mode = activePanel.replace('panel-', '');
+  if (mode === 'jr') {
+    ['jr_c1','jr_c2','jr_c3','jr_c4','jr_c5','jr_c6'].forEach(id => {
+      document.getElementById(id).value = 0;
+      document.getElementById(id+'_s').value = 0;
+    });
+    ['jr_name','jr_eval','jr_age','jr_strengths','jr_gaps','jr_mentor'].forEach(id => document.getElementById(id).value='');
+    calcJr();
+  } else if (mode === 'jrpro') {
+    ['jp_c1','jp_c2','jp_c3','jp_c4','jp_c5','jp_c6'].forEach(id => {
+      document.getElementById(id).value = 0;
+      document.getElementById(id+'_s').value = 0;
+    });
+    ['jp_name','jp_eval','jp_age','jp_strengths','jp_devplan','jp_mentor'].forEach(id => document.getElementById(id).value='');
+    ['jp_rf1','jp_rf2','jp_rf3','jp_rf4','jp_rf5'].forEach(id => document.getElementById(id).checked = false);
+    calcJrPro();
+  } else if (mode === 'staff') {
+    ['sp_c1','sp_c2','sp_c3','sp_c4','sp_c5','sp_c6','sp_c7','sp_c8','sp_c9'].forEach(id => {
+      document.getElementById(id).value = 0;
+      document.getElementById(id+'_s').value = 0;
+    });
+    ['sp_name','sp_eval','sp_strengths','sp_devplan','sp_mentor','sp_clinic_hrs','sp_priv_hrs'].forEach(id => document.getElementById(id).value='');
+    ['rf1','rf2','rf3','rf4','rf5'].forEach(id => document.getElementById(id).checked = false);
+    calcSp();
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Set today's date
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('jr_date').value  = today;
+  document.getElementById('jp_date').value  = today;
+  document.getElementById('sp_date').value  = today;
+  calcJr();
+  calcJrPro();
+  calcSp();
+});
+</script>
+</body>
+</html>
